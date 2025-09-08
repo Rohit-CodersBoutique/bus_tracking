@@ -12,18 +12,40 @@ function signToken(user) {
   );
 }
 
+const ALLOWED_ROLES = ['user', 'driver', 'admin'];
+
 // POST /api/auth/register
 exports.register = async (req, res, next) => {
   try {
     const { name, email, phone, password, role } = req.body;
 
-    const user = new User({
-      name,
-      email,
-      phone,
-      role && ['user','driver','admin'].includes(role) ? role : 'user'
+    if (!name || !password || (!email && !phone)) {
+      return res.status(400).json({ message: 'name, password, and either email or phone are required' });
+    }
+
+    // Optional: prevent duplicate email/phone
+    const existing = await User.findOne({
+      $or: [
+        email ? { email } : null,
+        phone ? { phone } : null
+      ].filter(Boolean)
     });
-    await user.setPassword(password);
+    if (existing) {
+      return res.status(409).json({ message: 'User with provided email/phone already exists' });
+    }
+
+    const normalizedRole = ALLOWED_ROLES.includes(role) ? role : 'user';
+
+    const ALLOWED_ROLES = ['user','driver','admin'];
+
+const user = new User({
+  name,
+  email,
+  phone,
+  role: ALLOWED_ROLES.includes(role) ? role : 'user'   
+});
+
+    await user.setPassword(password); // assumes your model implements this
     await user.save();
 
     const token = signToken(user);
@@ -41,11 +63,16 @@ exports.register = async (req, res, next) => {
 exports.login = async (req, res, next) => {
   try {
     const { email, phone, password } = req.body;
+
+    if (!password || (!email && !phone)) {
+      return res.status(400).json({ message: 'password and either email or phone are required' });
+    }
+
     const query = email ? { email } : { phone };
     const user = await User.findOne(query).select('+passwordHash');
     if (!user) return res.status(401).json({ message: 'Invalid credentials' });
 
-    const ok = await user.comparePassword(password);
+    const ok = await user.comparePassword(password); // assumes your model implements this
     if (!ok) return res.status(401).json({ message: 'Invalid credentials' });
 
     const token = signToken(user);
@@ -61,8 +88,9 @@ exports.login = async (req, res, next) => {
 // GET /api/auth/me
 exports.me = async (req, res, next) => {
   try {
-    // assumes authMiddleware verified JWT and set req.userId
+    // assumes auth middleware decoded JWT and set req.userId
     const user = await User.findById(req.userId);
+    if (!user) return res.status(404).json({ message: 'User not found' });
     res.json({ user });
   } catch (err) {
     next(err);
