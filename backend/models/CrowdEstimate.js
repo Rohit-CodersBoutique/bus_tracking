@@ -1,13 +1,18 @@
-const mongoose = require("mongoose");
+import mongoose from 'mongoose';
+const { Schema, model } = mongoose;
 
-const crowdEstimateSchema = new mongoose.Schema(
+const CrowdEstimateSchema = new Schema(
   {
-    bus: { type: mongoose.Schema.Types.ObjectId, ref: "Bus", required: true },
-    occupancy: { type: Number, required: true }, // passengers onboard
-    source: { type: String, enum: ["driver", "sensor", "ml"], default: "driver" },
-    timestamp: { type: Date, default: Date.now }
+    busId: { type: Schema.Types.ObjectId, ref: 'Bus', index: true },
+    tripId: { type: Schema.Types.ObjectId, ref: 'Trip' },
+    ts: { type: Date, required: true, index: true },
+    level: { type: String, enum: ['LOW', 'MED', 'HIGH'], required: true },
+    source: { type: String, enum: ['DRIVER', 'USER', 'ML'], default: 'DRIVER' },
+    confidence: { type: Number, default: 0.6, min: 0, max: 1 }
   },
   { timestamps: true }
 );
 
-module.exports = mongoose.model("CrowdEstimate", crowdEstimateSchema);
+CrowdEstimateSchema.index({ busId: 1, ts: -1 });
+
+export default model('CrowdEstimate', CrowdEstimateSchema);
