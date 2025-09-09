@@ -22,4 +22,4 @@ yarn-error.log*
 .env*
 
 # vercel
-.vercel
+.vercel.DS_Store
