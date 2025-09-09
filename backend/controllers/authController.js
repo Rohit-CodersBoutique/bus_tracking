@@ -1,8 +1,10 @@
-const jwt = require('jsonwebtoken');
-const User = require('../models/User');
+// controllers/authController.js
+const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecret';
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+const JWT_SECRET = process.env.JWT_SECRET || "supersecret";
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
+const ALLOWED_ROLES = ["user", "driver", "admin"];
 
 function signToken(user) {
   return jwt.sign(
@@ -12,46 +14,54 @@ function signToken(user) {
   );
 }
 
-const ALLOWED_ROLES = ['user', 'driver', 'admin'];
-
 // POST /api/auth/register
 exports.register = async (req, res, next) => {
   try {
     const { name, email, phone, password, role } = req.body;
 
+    // Basic validation
     if (!name || !password || (!email && !phone)) {
-      return res.status(400).json({ message: 'name, password, and either email or phone are required' });
+      return res
+        .status(400)
+        .json({
+          message: "name, password, and either email or phone are required",
+        });
     }
 
-    // Optional: prevent duplicate email/phone
+    // Prevent duplicate email/phone
     const existing = await User.findOne({
-      $or: [
-        email ? { email } : null,
-        phone ? { phone } : null
-      ].filter(Boolean)
+      $or: [email ? { email } : null, phone ? { phone } : null].filter(Boolean),
     });
+
     if (existing) {
-      return res.status(409).json({ message: 'User with provided email/phone already exists' });
+      return res
+        .status(409)
+        .json({ message: "User with provided email/phone already exists" });
     }
 
-    const normalizedRole = ALLOWED_ROLES.includes(role) ? role : 'user';
+    const normalizedRole = ALLOWED_ROLES.includes(role) ? role : "user";
 
-    const ALLOWED_ROLES = ['user','driver','admin'];
+    const user = new User({
+      name,
+      email,
+      phone,
+      role: normalizedRole,
+    });
 
-const user = new User({
-  name,
-  email,
-  phone,
-  role: ALLOWED_ROLES.includes(role) ? role : 'user'   
-});
-
-    await user.setPassword(password); // assumes your model implements this
+    await user.setPassword(password);
     await user.save();
 
     const token = signToken(user);
+
     res.status(201).json({
       token,
-      user: { id: user._id, name: user.name, email: user.email, phone: user.phone, role: user.role }
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+      },
     });
   } catch (err) {
     next(err);
@@ -65,20 +75,29 @@ exports.login = async (req, res, next) => {
     const { email, phone, password } = req.body;
 
     if (!password || (!email && !phone)) {
-      return res.status(400).json({ message: 'password and either email or phone are required' });
+      return res
+        .status(400)
+        .json({ message: "password and either email or phone are required" });
     }
 
     const query = email ? { email } : { phone };
-    const user = await User.findOne(query).select('+passwordHash');
-    if (!user) return res.status(401).json({ message: 'Invalid credentials' });
+    // need to select passwordHash explicitly because schema uses select:false
+    const user = await User.findOne(query).select("+passwordHash");
+    if (!user) return res.status(401).json({ message: "Invalid credentials" });
 
-    const ok = await user.comparePassword(password); // assumes your model implements this
-    if (!ok) return res.status(401).json({ message: 'Invalid credentials' });
+    const ok = await user.comparePassword(password);
+    if (!ok) return res.status(401).json({ message: "Invalid credentials" });
 
     const token = signToken(user);
     res.json({
       token,
-      user: { id: user._id, name: user.name, email: user.email, phone: user.phone, role: user.role }
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+      },
     });
   } catch (err) {
     next(err);
@@ -88,9 +107,12 @@ exports.login = async (req, res, next) => {
 // GET /api/auth/me
 exports.me = async (req, res, next) => {
   try {
-    // assumes auth middleware decoded JWT and set req.userId
-    const user = await User.findById(req.userId);
-    if (!user) return res.status(404).json({ message: 'User not found' });
+    // verifyJWT middleware sets req.userId
+    if (!req.userId) return res.status(401).json({ message: "Unauthorized" });
+
+    const user = await User.findById(req.userId).select("-passwordHash");
+    if (!user) return res.status(404).json({ message: "User not found" });
+
     res.json({ user });
   } catch (err) {
     next(err);
