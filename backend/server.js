@@ -18,6 +18,7 @@ const apiRouter = require("./routes"); // requires routes/index.js
 const notFound = require("./middlewares/notFound");
 const authRoutes = require("./routes/auth");
 const errorHandler = require("./middlewares/errorHandler");
+const sosRoutes = require("./routes/sosRoutes");
 
 // Socket namespaces (optional files, guarded below)
 let registerPublicNamespace = null;
@@ -79,6 +80,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authRoutes);
 // API routes
 app.use("/api", apiRouter);
+app.use("/api/sos", sosRoutes);
 
 // 404 then error handler (order matters)
 app.use(notFound);
