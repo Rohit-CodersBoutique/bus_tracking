@@ -1,46 +1,39 @@
-const mbxClient = require("@mapbox/mapbox-sdk");
-const mbxDirections = require("@mapbox/mapbox-sdk/services/directions");
-const { haversine, estimateETA } = require("../utils/geoUtils");
 
-const baseClient = mbxClient({ accessToken: process.env.MAPBOX_TOKEN });
-const directionsService = mbxDirections(baseClient);
+function haversineDistance(coord1, coord2) {
+  const R = 6371000; // meters
+  const toRad = deg => (deg * Math.PI) / 180;
+  const dLat = toRad(coord2[1] - coord1[1]);
+  const dLon = toRad(coord2[0] - coord1[0]);
+  const lat1 = toRad(coord1[1]);
+  const lat2 = toRad(coord2[1]);
 
-/**
- * Get ETA between bus and stop using Mapbox Directions API
- * Fallback: Haversine distance + average speed
- * @param {Object} busCoords {lat, lon}
- * @param {Object} stopCoords {lat, lon}
- * @param {Number} currentSpeed bus speed (m/s)
- */
-exports.getETA = async (busCoords, stopCoords, currentSpeed = 8) => {
-  try {
-    const response = await directionsService
-      .getDirections({
-        profile: "driving", // or driving-traffic
-        waypoints: [
-          { coordinates: [busCoords.lon, busCoords.lat] },
-          { coordinates: [stopCoords.lon, stopCoords.lat] }
-        ]
-      })
-      .send();
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.sin(dLon / 2) ** 2 * Math.cos(lat1) * Math.cos(lat2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
-    const route = response.body.routes[0];
-    return {
-      distance: route.distance,         // meters
-      duration: Math.round(route.duration) // seconds
-    };
-  } catch (err) {
-    console.error("Mapbox ETA error:", err.message);
+  return R * c;
+}
 
-    // fallback with haversine
-    const distance = haversine(
-      busCoords.lat,
-      busCoords.lon,
-      stopCoords.lat,
-      stopCoords.lon
-    );
-    const duration = estimateETA(distance, currentSpeed);
+async function getEtaMatrix(coords) {
+  const n = coords.length;
+  const durations = Array.from({ length: n }, () => Array(n).fill(0));
+  const distances = Array.from({ length: n }, () => Array(n).fill(0));
 
-    return { distance, duration };
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      if (i === j) continue;
+      const dist = haversineDistance(coords[i], coords[j]);
+      distances[i][j] = dist;
+      durations[i][j] = dist / 8.33; // assume ~30 km/h = 8.33 m/s
+    }
   }
-};
+  return { body: { durations, distances } };
+}
+
+async function matchTrace(coords) {
+  // Just return coords as-is
+  return { body: { trace: coords } };
+}
+
+module.exports = { getEtaMatrix, matchTrace };
