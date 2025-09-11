@@ -43,7 +43,6 @@ exports.getETAForBus = async (req, res) => {
     if (!stopLat || !stopLon) {
       return res.status(400).json({ message: "stopLat and stopLon are required" });
     }
-
     const sLat = parseFloat(stopLat);
     const sLon = parseFloat(stopLon);
     if (Number.isNaN(sLat) || Number.isNaN(sLon)) {
@@ -60,16 +59,14 @@ exports.getETAForBus = async (req, res) => {
         { lat: busLocation.lat, lon: busLocation.lon },
         { lat: sLat, lon: sLon }
       );
-      // normalize if service returns body wrapper
       if (eta && eta.body) {
         eta = { distance: eta.body.distance ?? eta.body.dist, duration: eta.body.duration ?? eta.body.durationSec ?? -1 };
       }
     } catch (e) {
-      // keep eta as fallback marker
       console.warn("getETA failed:", e && e.message ? e.message : e);
     }
 
-    // If Mapbox (or service) failed, fallback to Haversine
+    // Fallback to Haversine
     if (!eta || eta.duration == null || eta.duration === -1) {
       const distance = haversine(busLocation.lat, busLocation.lon, sLat, sLon);
       const fallbackETA = estimateETA(distance, busLocation.speed || 8);
