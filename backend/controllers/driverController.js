@@ -10,7 +10,6 @@ exports.updateLocation = async (req, res) => {
       return res.status(400).json({ message: "busId, lat and lon are required" });
     }
 
-    // coerce to numbers if strings were passed
     lat = typeof lat === "number" ? lat : parseFloat(lat);
     lon = typeof lon === "number" ? lon : parseFloat(lon);
     speed = speed == null ? undefined : (typeof speed === "number" ? speed : parseFloat(speed));
@@ -46,7 +45,6 @@ exports.updateLocation = async (req, res) => {
         }
       }
     } catch (e) {
-      // don't fail the request if broadcasting fails
       console.warn("Broadcast failed:", e && e.message ? e.message : e);
     }
 
