@@ -1,3 +1,5 @@
+// services/etaService.js
+// Simple ETA helpers (your original implementation kept)
 
 function haversineDistance(coord1, coord2) {
   const R = 6371000; // meters

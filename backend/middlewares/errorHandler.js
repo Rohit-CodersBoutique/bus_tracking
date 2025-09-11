@@ -1,4 +1,4 @@
-/**
+ /**
  * Centralized Error Handler Middleware
  * Catches errors from controllers and formats response
  */

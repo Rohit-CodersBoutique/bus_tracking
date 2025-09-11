@@ -1,3 +1,4 @@
+// controllers/reportController.js
 const IncidentReport = require("../models/IncidentReport");
 
 exports.createReport = async (req, res) => {

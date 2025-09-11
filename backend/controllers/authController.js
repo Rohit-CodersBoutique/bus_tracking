@@ -1,3 +1,4 @@
+// controllers/authController.js
 const bcrypt = require("bcrypt");
 const User = require("../models/User");
 const { generateToken } = require("../utils/tokenUtils");
@@ -8,6 +9,11 @@ const { generateToken } = require("../utils/tokenUtils");
 exports.register = async (req, res) => {
   try {
     const { name, email, phone, password, role } = req.body;
+
+    // Basic validation
+    if (!name || (!email && !phone) || !password) {
+      return res.status(400).json({ message: "name, password, and either email or phone are required" });
+    }
 
     // Check if user already exists
     const existing = await User.findOne({ $or: [{ email }, { phone }] });
@@ -45,6 +51,10 @@ exports.register = async (req, res) => {
 exports.login = async (req, res) => {
   try {
     const { phoneOrEmail, password } = req.body;
+
+    if (!phoneOrEmail || !password) {
+      return res.status(400).json({ message: "phoneOrEmail and password are required" });
+    }
 
     // Find user by phone or email
     const user = await User.findOne({

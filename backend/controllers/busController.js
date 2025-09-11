@@ -1,3 +1,4 @@
+// controllers/busController.js
 const Bus = require("../models/Bus");
 const BusLocation = require("../models/BusLocation");
 const { getETA } = require("../services/etaService");
@@ -39,18 +40,38 @@ exports.getETAForBus = async (req, res) => {
     const { busId } = req.params;
     const { stopLat, stopLon } = req.query;
 
+    if (!stopLat || !stopLon) {
+      return res.status(400).json({ message: "stopLat and stopLon are required" });
+    }
+
+    const sLat = parseFloat(stopLat);
+    const sLon = parseFloat(stopLon);
+    if (Number.isNaN(sLat) || Number.isNaN(sLon)) {
+      return res.status(400).json({ message: "stopLat and stopLon must be valid numbers" });
+    }
+
     const busLocation = await BusLocation.findOne({ bus: busId }).sort({ timestamp: -1 });
     if (!busLocation) return res.status(404).json({ message: "No bus location" });
 
-    // First try Mapbox
-    let eta = await getETA(
-      { lat: busLocation.lat, lon: busLocation.lon },
-      { lat: parseFloat(stopLat), lon: parseFloat(stopLon) }
-    );
+    // First try Mapbox (service may return { distance, duration } or similar)
+    let eta = { distance: null, duration: -1 };
+    try {
+      eta = await getETA(
+        { lat: busLocation.lat, lon: busLocation.lon },
+        { lat: sLat, lon: sLon }
+      );
+      // normalize if service returns body wrapper
+      if (eta && eta.body) {
+        eta = { distance: eta.body.distance ?? eta.body.dist, duration: eta.body.duration ?? eta.body.durationSec ?? -1 };
+      }
+    } catch (e) {
+      // keep eta as fallback marker
+      console.warn("getETA failed:", e && e.message ? e.message : e);
+    }
 
-    // If Mapbox failed, fallback to Haversine
-    if (eta.duration === -1) {
-      const distance = haversine(busLocation.lat, busLocation.lon, stopLat, stopLon);
+    // If Mapbox (or service) failed, fallback to Haversine
+    if (!eta || eta.duration == null || eta.duration === -1) {
+      const distance = haversine(busLocation.lat, busLocation.lon, sLat, sLon);
       const fallbackETA = estimateETA(distance, busLocation.speed || 8);
       eta = { distance, duration: fallbackETA };
     }
@@ -59,7 +80,7 @@ exports.getETAForBus = async (req, res) => {
       busId,
       eta_seconds: eta.duration,
       distance_m: eta.distance,
-      crowd: getCrowd(busId) || "unknown"
+      crowd: getCrowd(busId) ?? "unknown"
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
