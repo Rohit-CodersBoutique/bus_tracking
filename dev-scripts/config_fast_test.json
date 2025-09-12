@@ -1,0 +1,29 @@
+{
+    "comment": "Fast testing configuration - accelerated simulation",
+    "update_interval_seconds": 3,
+    "simulation_duration_hours": 1,
+    "fast_forward_mode": true,
+    "time_scale": 30.0,
+    "log_level": "INFO",
+    "speeds": {
+        "range": [25, 40]
+    },
+    "dwell_times": {
+        "endpoint": 300,
+        "middle_range": [15, 30]
+    },
+    "alternate_route_buses": {
+        "103": {
+            "diverge_at": "stop_2",
+            "rejoin_at": "stop_4",
+            "branch": "alt_103_1",
+            "trigger_after_minutes": 10
+        },
+        "106": {
+            "diverge_at": "stop_2",
+            "rejoin_at": "stop_5", 
+            "branch": "alt_106_1",
+            "trigger_after_minutes": 20
+        }
+    }
+}
