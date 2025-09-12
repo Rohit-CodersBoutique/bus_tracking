@@ -1,0 +1,49 @@
+# ========================
+# Server & Database
+# ========================
+PORT=5001
+MONGO_URI=mongodb://127.0.0.1:27017/bustracking
+
+# ========================
+# Auth & Security
+# ========================
+# Set to true to disable auth middleware for testing in Postman
+DISABLE_AUTH=true
+
+# Rate limiting (window in ms, max requests per IP per window)
+RATE_LIMIT_WINDOW_MS=60000
+RATE_LIMIT_MAX=50
+
+# ========================
+# Ticket Auto-Cancel
+# ========================
+AUTO_CANCEL_MINUTES=15
+
+# ========================
+# Payments (simulated unless real creds provided)
+# ========================
+UPI_PAYEE_VPA=merchant@bank
+UPI_PAYEE_NAME=MerchantName
+PAYMENT_WEBHOOK_SECRET=your_secret_here
+
+# ========================
+# Twilio SMS (optional — leave empty to simulate SMS sending)
+# ========================
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM=+12025550123
+
+# ========================
+API_KEY=<your-key>
+
+
+# AI Microservice
+# ========================
+# For local Flask/FastAPI AI service, prefer http:// not https://
+AI_BASE_URL=http://127.0.0.1:5002
+AI_TIMEOUT_MS=4000
+
+# ========================
+# CORS
+# ========================
+CORS_ORIGIN=*

@@ -1,68 +1,73 @@
-const express = require("express");
-const { body, param, validationResult } = require("express-validator");
+// backend/routes/bookingRoutes.js  (no express-validator)
+const express = require('express');
 const router = express.Router();
-const bookingController = require("../controllers/bookingController");
+const bookingController = require('../controllers/bookingController');
 
-// helper to check validation results
-function checkValidation(req, res, next) {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
-  }
-  next();
+// simple validation helper
+function validate(rules) {
+  return (req, res, next) => {
+    const errors = [];
+    for (const rule of rules) {
+      const { field, check, message } = rule;
+      const val = req.body[field] ?? req.params[field];
+      if (!check(val)) errors.push({ field, message });
+    }
+    if (errors.length) return res.status(400).json({ errors });
+    next();
+  };
 }
 
 /**
  * @route   POST /api/bookings/create
- * @desc    Create a new booking (generic booking flow, not UPI-specific)
- * @body    { busId, userId, seatNumber, amount }
+ * body: { busId, userId, seatNumber, amount }
  */
 router.post(
-  "/create",
-  [
-    body("busId").isString().withMessage("busId is required"),
-    body("userId").isString().withMessage("userId is required"),
-    body("seatNumber").isString().withMessage("seatNumber is required"),
-    body("amount").isNumeric().withMessage("amount must be numeric"),
-  ],
-  checkValidation,
+  '/create',
+  validate([
+    { field: 'busId', check: v => typeof v === 'string' && v.trim() !== '', message: 'busId is required' },
+    { field: 'userId', check: v => typeof v === 'string' && v.trim() !== '', message: 'userId is required' },
+    { field: 'seatNumber', check: v => typeof v === 'string' && v.trim() !== '', message: 'seatNumber is required' },
+    { field: 'amount', check: v => typeof v === 'number' || (!isNaN(Number(v)) && v !== ''), message: 'amount must be numeric' }
+  ]),
   bookingController.createBooking
 );
 
 /**
  * @route   POST /api/bookings/confirm
- * @desc    Confirm a booking (after payment, etc.)
- * @body    { bookingId, status }
+ * body: { bookingId, status }
  */
 router.post(
-  "/confirm",
-  [
-    body("bookingId").isString().withMessage("bookingId is required"),
-    body("status").isIn(["PENDING", "PAID", "CANCELLED"]).withMessage("Invalid status"),
-  ],
-  checkValidation,
+  '/confirm',
+  validate([
+    { field: 'bookingId', check: v => typeof v === 'string' && v.trim() !== '', message: 'bookingId is required' },
+    { field: 'status', check: v => ['PENDING','PAID','CANCELLED'].includes(String(v)), message: 'Invalid status' }
+  ]),
   bookingController.confirmBooking
 );
 
 /**
- * @route   GET /api/bookings/:id
- * @desc    Get booking details by ID
+ * GET /api/bookings/:id
  */
 router.get(
-  "/:id",
-  [param("id").isString().withMessage("Booking ID required")],
-  checkValidation,
+  '/:id',
+  (req, res, next) => {
+    const id = req.params.id;
+    if (!id || typeof id !== 'string') return res.status(400).json({ errors: [{ field: 'id', message: 'Booking ID required' }] });
+    next();
+  },
   bookingController.getBooking
 );
 
 /**
- * @route   DELETE /api/bookings/:id
- * @desc    Cancel a booking
+ * DELETE /api/bookings/:id
  */
 router.delete(
-  "/:id",
-  [param("id").isString().withMessage("Booking ID required")],
-  checkValidation,
+  '/:id',
+  (req, res, next) => {
+    const id = req.params.id;
+    if (!id || typeof id !== 'string') return res.status(400).json({ errors: [{ field: 'id', message: 'Booking ID required' }] });
+    next();
+  },
   bookingController.cancelBooking
 );
 

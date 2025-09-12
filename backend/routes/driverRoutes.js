@@ -1,9 +1,9 @@
-// routes/busRoutes.js
+// FILE: routes/driverRoutes.js
 const express = require("express");
 const router = express.Router();
-const { getBusesByRoute, getLatestLocation } = require("../controllers/busController");
+const { updateLocation } = require("../controllers/driverController");
+const auth = require("../middlewares/authMiddleware");
 
-router.get("/route/:routeId", getBusesByRoute);
-router.get("/:busId/location", getLatestLocation);
+router.post("/update-location", auth, updateLocation);
 
 module.exports = router;
