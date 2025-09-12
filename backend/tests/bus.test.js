@@ -1,45 +1,37 @@
-// tests/bus.test.js
-const request = require('supertest');
-const { createApp } = require('./helpers/createApp');
-const { seedRouteWithStops, seedBus, seedUser, tokenFor } = require('./helpers/seed');
+const request = require("supertest");
+const app = require("../server");
+const mongoose = require("mongoose");
+const Bus = require("../models/Bus");
+const Route = require("../models/Route");
 
-let app;
-beforeAll(() => { app = createApp(); });
+let route;
+let bus;
 
-describe('Buses', () => {
-  test('list and get bus', async () => {
-    const { route } = await seedRouteWithStops();
-    const bus = await seedBus(route);
+beforeAll(async () => {
+  await mongoose.connect(process.env.MONGO_URI_TEST, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+  });
+  await Bus.deleteMany({});
+  await Route.deleteMany({});
 
-    const list = await request(app).get('/api/buses').expect(200);
-    expect(list.body.buses.length).toBe(1);
+  route = await Route.create({ name: "Route A" });
+  bus = await Bus.create({ vehicleNo: "KA01AB1234", route: route._id });
+});
 
-    const one = await request(app).get(`/api/buses/${bus._id}`).expect(200);
-    expect(one.body.bus.vehicleNo).toBe('DL-01-AB-1234');
-    expect(one.body.bus.route).toBeTruthy();
+afterAll(async () => {
+  await mongoose.connection.close();
+});
+
+describe("Bus API", () => {
+  it("should get buses by route", async () => {
+    const res = await request(app).get(`/api/bus/route/${route._id}`);
+    expect(res.statusCode).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
   });
 
-  test('update requires admin', async () => {
-    const { route } = await seedRouteWithStops();
-    const bus = await seedBus(route);
-
-    const user = await seedUser('user');
-    const admin = await seedUser('admin');
-
-    // non-admin forbidden
-    await request(app)
-      .patch(`/api/buses/${bus._id}`)
-      .set('Authorization', `Bearer ${tokenFor(user)}`)
-      .send({ active: false })
-      .expect(403);
-
-    // admin can update
-    const ok = await request(app)
-      .patch(`/api/buses/${bus._id}`)
-      .set('Authorization', `Bearer ${tokenFor(admin)}`)
-      .send({ active: false })
-      .expect(200);
-
-    expect(ok.body.bus.active).toBe(false);
+  it("should return 404 if no location exists", async () => {
+    const res = await request(app).get(`/api/bus/${bus._id}/location`);
+    expect(res.statusCode).toBe(404);
   });
 });

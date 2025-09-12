@@ -1,24 +1,25 @@
 // middlewares/authMiddleware.js
-const jwt = require('jsonwebtoken');
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecret';
+const jwt = require("jsonwebtoken");
 
-exports.verifyJWT = (req, res, next) => {
+/**
+ * Authentication Middleware
+ * Verifies JWT token from Authorization header
+ * Adds `req.user` with decoded payload if valid
+ */
+module.exports = (req, res, next) => {
+  const authHeader = req.headers["authorization"];
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ message: "No token provided" });
+  }
+
+  const token = authHeader.split(" ")[1];
+
   try {
-    const hdr = req.headers.authorization || '';
-    const token = hdr.startsWith('Bearer ') ? hdr.slice(7) : null;
-    if (!token) return res.status(401).json({ message: 'Unauthorized' });
-    const payload = jwt.verify(token, JWT_SECRET);
-    req.userId = payload.sub;
-    req.userRole = payload.role;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = decoded; // attach user data
     next();
-  } catch {
-    res.status(401).json({ message: 'Unauthorized' });
+  } catch (err) {
+    return res.status(403).json({ message: "Invalid or expired token" });
   }
-};
-
-exports.requireRole = (...roles) => (req, res, next) => {
-  if (!req.userRole || !roles.includes(req.userRole)) {
-    return res.status(403).json({ message: 'Forbidden' });
-  }
-  next();
 };

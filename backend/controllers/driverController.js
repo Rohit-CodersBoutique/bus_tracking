@@ -1,43 +1,55 @@
-const Bus = require('../models/Bus');
-const BusLocation = require('../models/BusLocation');
+// controllers/driverController.js
+const BusLocation = require("../models/BusLocation");
+const Bus = require("../models/Bus");
 
-// POST /api/driver/gps  (HTTP fallback if WS not available)
-// body: { busId, lat, lon, speed?, heading?, ts?, city?, routeId?, nextStopId? }
-exports.ingestGPS = async (req, res, next) => {
+exports.updateLocation = async (req, res) => {
   try {
-    const { busId, lat, lon, speed, heading, ts } = req.body;
-    if (!busId || typeof lat !== 'number' || typeof lon !== 'number') {
-      return res.status(400).json({ message: 'busId, lat, lon are required' });
+    let { busId, lat, lon, speed, heading, ts } = req.body;
+
+    if (!busId || lat == null || lon == null) {
+      return res.status(400).json({ message: "busId, lat and lon are required" });
     }
 
-    // persist time-series point
-    const point = await BusLocation.create({
+    lat = typeof lat === "number" ? lat : parseFloat(lat);
+    lon = typeof lon === "number" ? lon : parseFloat(lon);
+    speed = speed == null ? undefined : (typeof speed === "number" ? speed : parseFloat(speed));
+    heading = heading == null ? undefined : (typeof heading === "number" ? heading : parseFloat(heading));
+
+    if (Number.isNaN(lat) || Number.isNaN(lon) || (speed != null && Number.isNaN(speed)) || (heading != null && Number.isNaN(heading))) {
+      return res.status(400).json({ message: "lat, lon, speed and heading (if provided) must be numbers" });
+    }
+
+    const bus = await Bus.findById(busId);
+    if (!bus) return res.status(404).json({ message: "Bus not found" });
+
+    const location = new BusLocation({
       bus: busId,
-      ts: ts ? new Date(ts) : new Date(),
-      lat, lon, speed, heading,
-      loc: { type: 'Point', coordinates: [lon, lat] }
+      lat,
+      lon,
+      speed,
+      heading,
+      ts: ts ? new Date(ts) : undefined
     });
 
-    // update lastKnown on Bus (quick read path)
-    await Bus.findByIdAndUpdate(busId, {
-      $set: {
-        'lastKnown.ts': point.ts,
-        'lastKnown.lat': lat,
-        'lastKnown.lon': lon,
-        'lastKnown.speed': speed,
-        'lastKnown.heading': heading
-      }
-    }).exec();
+    await location.save();
 
-    // broadcast to WS (/public) if Socket.IO is mounted on app
-    const io = req.app.get('io');
-    if (io) {
-      const update = { id: String(busId), lat, lon, ts: point.ts.getTime(), spd: speed, hdg: heading };
-      io.of('/public').emit('bus:update', update);
+    // Push to socket (optional later). Prefer req.io (your original) then fallback to app-level io.
+    const payload = { busId, lat, lon, speed, heading, ts: location.ts ? location.ts.getTime() : Date.now() };
+    try {
+      if (req.io && typeof req.io.emit === "function") {
+        req.io.emit("busLocationUpdate", payload);
+      } else {
+        const io = req.app && req.app.get && req.app.get("io");
+        if (io && typeof io.emit === "function") {
+          io.emit("busLocationUpdate", payload);
+        }
+      }
+    } catch (e) {
+      console.warn("Broadcast failed:", e && e.message ? e.message : e);
     }
 
-    res.status(201).json({ ok: true });
+    res.json({ success: true, location });
   } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 };

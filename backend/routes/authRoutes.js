@@ -1,14 +1,9 @@
-const { Router } = require('express');
-const authController = require('../controllers/authController');
-const { verifyJWT } = require('../middlewares/authMiddleware'); // should set req.userId if valid
+// routes/authRoutes.js
+const express = require("express");
+const router = express.Router();
+const { register, login } = require("../controllers/authController");
 
-const router = Router();
-
-// Register & login are public
-router.post('/register', authController.register);
-router.post('/login', authController.login);
-
-// Get current user (protected)
-router.get('/me', verifyJWT, authController.me);
+router.post("/register", register);
+router.post("/login", login);
 
 module.exports = router;

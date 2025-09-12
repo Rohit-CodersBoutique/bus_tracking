@@ -1,60 +1,25 @@
-const IncidentReport = require('../models/IncidentReport');
+// controllers/reportController.js
+const IncidentReport = require("../models/IncidentReport");
 
-// POST /api/reports
-// body: { kind, description?, severity?, route?, bus?, stop?, lat?, lon?, ts? }
-exports.create = async (req, res, next) => {
+exports.createReport = async (req, res) => {
   try {
-    const { kind, description, severity, route, bus, stop, lat, lon, ts } = req.body;
-    if (!kind) return res.status(400).json({ message: 'kind is required' });
+    const { routeId, kind, description } = req.body;
 
-    const report = await IncidentReport.create({
-      kind,
-      description,
-      severity,
-      route,
-      bus,
-      stop,
-      lat,
-      lon,
-      ts: ts ? new Date(ts) : new Date()
-    });
+    const report = new IncidentReport({ route: routeId, kind, description });
+    await report.save();
 
-    res.status(201).json({ report });
+    res.status(201).json(report);
   } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 };
 
-// GET /api/reports/active?route=<id>&bus=<id>&kind=accident
-exports.listActive = async (req, res, next) => {
+exports.getReportsByRoute = async (req, res) => {
   try {
-    const q = { status: 'OPEN' };
-    if (req.query.route) q.route = req.query.route;
-    if (req.query.bus) q.bus = req.query.bus;
-    if (req.query.kind) q.kind = req.query.kind;
-
-    const reports = await IncidentReport.find(q).sort({ ts: -1 }).limit(100).lean();
-    res.json({ reports });
+    const { routeId } = req.params;
+    const reports = await IncidentReport.find({ route: routeId }).sort({ timestamp: -1 });
+    res.json(reports);
   } catch (err) {
-    next(err);
-  }
-};
-
-// PATCH /api/reports/:id/status { status: 'ACK' | 'RESOLVED' }
-exports.updateStatus = async (req, res, next) => {
-  try {
-    const { status } = req.body;
-    if (!['OPEN', 'ACK', 'RESOLVED'].includes(status)) {
-      return res.status(400).json({ message: 'invalid status' });
-    }
-    const report = await IncidentReport.findByIdAndUpdate(
-      req.params.id,
-      { $set: { status } },
-      { new: true }
-    );
-    if (!report) return res.status(404).json({ message: 'Report not found' });
-    res.json({ report });
-  } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 };

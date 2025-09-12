@@ -1,18 +1,9 @@
-const { Router } = require('express');
-const driverController = require('../controllers/driverController');
-const { verifyJWT, requireRole } = require('../middlewares/authMiddleware');
+// routes/busRoutes.js
+const express = require("express");
+const router = express.Router();
+const { getBusesByRoute, getLatestLocation } = require("../controllers/busController");
 
-const router = Router();
-
-/**
- * HTTP fallback for GPS ingest (WS is primary).
- * Only drivers should call this.
- */
-router.post(
-  '/gps',
-  verifyJWT,
-  requireRole('driver', 'admin'),
-  driverController.ingestGPS
-);
+router.get("/route/:routeId", getBusesByRoute);
+router.get("/:busId/location", getLatestLocation);
 
 module.exports = router;

@@ -1,37 +1,42 @@
-// tests/auth.test.js
-const request = require('supertest');
-const { createApp } = require('./helpers/createApp');
-const User = require('../..//models/User');
+const request = require("supertest");
+const app = require("../server"); // ensure server exports `app` for testing
+const mongoose = require("mongoose");
+const User = require("../models/User");
 
-let app;
-beforeAll(() => { app = createApp(); });
+beforeAll(async () => {
+  await mongoose.connect(process.env.MONGO_URI_TEST, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+  });
+  await User.deleteMany({});
+});
 
-describe('Auth', () => {
-  test('register + login works', async () => {
-    const reg = await request(app)
-      .post('/api/auth/register')
-      .send({ name: 'Alice', email: 'alice@test.com', password: 'secret123' })
-      .expect(201);
+afterAll(async () => {
+  await mongoose.connection.close();
+});
 
-    expect(reg.body.token).toBeTruthy();
+describe("Auth API", () => {
+  it("should register a user", async () => {
+    const res = await request(app)
+      .post("/api/auth/register")
+      .send({
+        name: "Test User",
+        email: "test@example.com",
+        phone: "1234567890",
+        password: "password123"
+      });
+    expect(res.statusCode).toBe(201);
+    expect(res.body.user.name).toBe("Test User");
+  });
 
-    const login = await request(app)
-      .post('/api/auth/login')
-      .send({ email: 'alice@test.com', password: 'secret123' })
-      .expect(200);
-
-    expect(login.body.user.email).toBe('alice@test.com');
-    expect(login.body.token).toBeTruthy();
-
-    const me = await request(app)
-      .get('/api/auth/me')
-      .set('Authorization', `Bearer ${login.body.token}`)
-      .expect(200);
-
-    expect(me.body.user.name).toBe('Alice');
-
-    const user = await User.findOne({ email: 'alice@test.com' }).select('+passwordHash');
-    expect(user).toBeTruthy();
-    expect(user.passwordHash).toBeTruthy();
+  it("should login the user", async () => {
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({
+        phoneOrEmail: "test@example.com",
+        password: "password123"
+      });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toHaveProperty("token");
   });
 });

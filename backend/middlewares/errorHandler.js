@@ -1,33 +1,14 @@
-// middlewares/errorHandler.js
-const logger = require('../config/logger');
+ /**
+ * Centralized Error Handler Middleware
+ * Catches errors from controllers and formats response
+ */
+module.exports = (err, req, res, next) => {
+  console.error("❌ Error:", err.stack || err.message);
 
-// Final error handler (must be last app.use)
-module.exports = (err, req, res, _next) => {
-  const status =
-    err.status ||
-    err.statusCode ||
-    (err.name === 'ValidationError' ? 400 : 500);
-
-  const payload = {
-    message: err.message || 'Internal Server Error',
-    // Include details only in non-production
-    ...(process.env.NODE_ENV !== 'production' && {
-      stack: err.stack,
-      details: err.details || err.errors
-    })
-  };
-
-  // Log meaningful info
-  logger.error(
-    {
-      url: req.originalUrl,
-      method: req.method,
-      status,
-      err: err.message,
-      ip: req.ip
-    },
-    'request error'
-  );
-
-  res.status(status).json(payload);
+  const status = err.status || 500;
+  res.status(status).json({
+    success: false,
+    message: err.message || "Server Error",
+    stack: process.env.NODE_ENV === "development" ? err.stack : undefined
+  });
 };
