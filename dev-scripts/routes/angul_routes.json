@@ -1,0 +1,393 @@
+{
+  "city": "Angul, Odisha",
+  "routes": {
+    "route_1": {
+      "name": "College Square - Railway Station",
+      "route_id": "route_1",
+      "description": "Main city route connecting educational hub to railway station",
+      "stops": [
+        {
+          "stop_id": "stop_1",
+          "name": "College Square",
+          "lat": 20.8467,
+          "lon": 85.1021,
+          "is_endpoint": true
+        },
+        {
+          "stop_id": "stop_2", 
+          "name": "District Collectorate",
+          "lat": 20.8501,
+          "lon": 85.1045,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_3",
+          "name": "Civil Hospital",
+          "lat": 20.8534,
+          "lon": 85.1089,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_4",
+          "name": "Bus Stand Main",
+          "lat": 20.8578,
+          "lon": 85.1134,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_5",
+          "name": "Railway Station",
+          "lat": 20.8612,
+          "lon": 85.1189,
+          "is_endpoint": true
+        }
+      ],
+      "waypoints": [
+        {"lat": 20.8467, "lon": 85.1021},
+        {"lat": 20.8484, "lon": 85.1033},
+        {"lat": 20.8501, "lon": 85.1045},
+        {"lat": 20.8518, "lon": 85.1067},
+        {"lat": 20.8534, "lon": 85.1089},
+        {"lat": 20.8556, "lon": 85.1112},
+        {"lat": 20.8578, "lon": 85.1134},
+        {"lat": 20.8595, "lon": 85.1162},
+        {"lat": 20.8612, "lon": 85.1189}
+      ],
+      "alternate_branches": {
+        "alt_103_1": {
+          "name": "Construction Detour via Market Road",
+          "diverge_after_stop": "stop_2",
+          "rejoin_before_stop": "stop_4",
+          "waypoints": [
+            {"lat": 20.8501, "lon": 85.1045},
+            {"lat": 20.8495, "lon": 85.1078},
+            {"lat": 20.8512, "lon": 85.1101},
+            {"lat": 20.8545, "lon": 85.1125},
+            {"lat": 20.8578, "lon": 85.1134}
+          ]
+        }
+      }
+    },
+    "route_2": {
+      "name": "Industrial Area - Government Colony",
+      "route_id": "route_2",
+      "description": "Route serving industrial workers and government employees",
+      "stops": [
+        {
+          "stop_id": "stop_1",
+          "name": "NALCO Gate",
+          "lat": 20.8234,
+          "lon": 85.0876,
+          "is_endpoint": true
+        },
+        {
+          "stop_id": "stop_2",
+          "name": "Industrial Estate",
+          "lat": 20.8278,
+          "lon": 85.0921,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_3",
+          "name": "Power House Square",
+          "lat": 20.8334,
+          "lon": 85.0967,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_4",
+          "name": "Government Colony",
+          "lat": 20.8389,
+          "lon": 85.1012,
+          "is_endpoint": true
+        }
+      ],
+      "waypoints": [
+        {"lat": 20.8234, "lon": 85.0876},
+        {"lat": 20.8256, "lon": 85.0898},
+        {"lat": 20.8278, "lon": 85.0921},
+        {"lat": 20.8306, "lon": 85.0944},
+        {"lat": 20.8334, "lon": 85.0967},
+        {"lat": 20.8361, "lon": 85.0989},
+        {"lat": 20.8389, "lon": 85.1012}
+      ],
+      "alternate_branches": {}
+    },
+    "route_3": {
+      "name": "Market Complex - Temple Road",
+      "route_id": "route_3", 
+      "description": "Commercial and religious sites connector",
+      "stops": [
+        {
+          "stop_id": "stop_1",
+          "name": "Main Market",
+          "lat": 20.8445,
+          "lon": 85.0934,
+          "is_endpoint": true
+        },
+        {
+          "stop_id": "stop_2",
+          "name": "Gandhi Chowk",
+          "lat": 20.8467,
+          "lon": 85.0978,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_3",
+          "name": "Old Police Station", 
+          "lat": 20.8501,
+          "lon": 85.1023,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_4",
+          "name": "Hanuman Temple",
+          "lat": 20.8534,
+          "lon": 85.1067,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_5",
+          "name": "Kali Temple Complex",
+          "lat": 20.8578,
+          "lon": 85.1123,
+          "is_endpoint": true
+        }
+      ],
+      "waypoints": [
+        {"lat": 20.8445, "lon": 85.0934},
+        {"lat": 20.8456, "lon": 85.0956},
+        {"lat": 20.8467, "lon": 85.0978},
+        {"lat": 20.8484, "lon": 85.1001},
+        {"lat": 20.8501, "lon": 85.1023},
+        {"lat": 20.8518, "lon": 85.1045},
+        {"lat": 20.8534, "lon": 85.1067},
+        {"lat": 20.8556, "lon": 85.1095},
+        {"lat": 20.8578, "lon": 85.1123}
+      ],
+      "alternate_branches": {
+        "alt_106_1": {
+          "name": "Festival Route via Durga Temple",
+          "diverge_after_stop": "stop_2",
+          "rejoin_before_stop": "stop_5",
+          "waypoints": [
+            {"lat": 20.8467, "lon": 85.0978},
+            {"lat": 20.8489, "lon": 85.0989},
+            {"lat": 20.8523, "lon": 85.1034},
+            {"lat": 20.8545, "lon": 85.1078},
+            {"lat": 20.8567, "lon": 85.1101},
+            {"lat": 20.8578, "lon": 85.1123}
+          ]
+        }
+      }
+    },
+    "route_4": {
+      "name": "Residential Area - Medical College",
+      "route_id": "route_4",
+      "description": "Connecting residential areas to medical facilities",
+      "stops": [
+        {
+          "stop_id": "stop_1",
+          "name": "Housing Board Colony",
+          "lat": 20.8612,
+          "lon": 85.0823,
+          "is_endpoint": true
+        },
+        {
+          "stop_id": "stop_2",
+          "name": "Nehru Park",
+          "lat": 20.8634,
+          "lon": 85.0867,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_3",
+          "name": "Community Health Center",
+          "lat": 20.8667,
+          "lon": 85.0923,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_4",
+          "name": "Medical College",
+          "lat": 20.8701,
+          "lon": 85.0978,
+          "is_endpoint": true
+        }
+      ],
+      "waypoints": [
+        {"lat": 20.8612, "lon": 85.0823},
+        {"lat": 20.8623, "lon": 85.0845},
+        {"lat": 20.8634, "lon": 85.0867},
+        {"lat": 20.8650, "lon": 85.0895},
+        {"lat": 20.8667, "lon": 85.0923},
+        {"lat": 20.8684, "lon": 85.0951},
+        {"lat": 20.8701, "lon": 85.0978}
+      ],
+      "alternate_branches": {}
+    },
+    "route_5": {
+      "name": "University Campus - City Center",
+      "route_id": "route_5",
+      "description": "Student and academic staff route",
+      "stops": [
+        {
+          "stop_id": "stop_1",
+          "name": "University Main Gate",
+          "lat": 20.8723,
+          "lon": 85.1156,
+          "is_endpoint": true
+        },
+        {
+          "stop_id": "stop_2",
+          "name": "Student Hostel Complex",
+          "lat": 20.8689,
+          "lon": 85.1123,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_3",
+          "name": "Sports Complex",
+          "lat": 20.8645,
+          "lon": 85.1089,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_4",
+          "name": "City Center Mall",
+          "lat": 20.8601,
+          "lon": 85.1034,
+          "is_endpoint": true
+        }
+      ],
+      "waypoints": [
+        {"lat": 20.8723, "lon": 85.1156},
+        {"lat": 20.8706, "lon": 85.1140},
+        {"lat": 20.8689, "lon": 85.1123},
+        {"lat": 20.8667, "lon": 85.1106},
+        {"lat": 20.8645, "lon": 85.1089},
+        {"lat": 20.8623, "lon": 85.1062},
+        {"lat": 20.8601, "lon": 85.1034}
+      ],
+      "alternate_branches": {}
+    },
+    "route_6": {
+      "name": "Airport Road - Shopping District",
+      "route_id": "route_6",
+      "description": "Airport connectivity to commercial areas",
+      "stops": [
+        {
+          "stop_id": "stop_1",
+          "name": "Airport Junction",
+          "lat": 20.8756,
+          "lon": 85.0767,
+          "is_endpoint": true
+        },
+        {
+          "stop_id": "stop_2",
+          "name": "Toll Plaza",
+          "lat": 20.8734,
+          "lon": 85.0823,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_3",
+          "name": "Commercial Complex",
+          "lat": 20.8689,
+          "lon": 85.0889,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_4",
+          "name": "Shopping District",
+          "lat": 20.8645,
+          "lon": 85.0945,
+          "is_endpoint": true
+        }
+      ],
+      "waypoints": [
+        {"lat": 20.8756, "lon": 85.0767},
+        {"lat": 20.8745, "lon": 85.0795},
+        {"lat": 20.8734, "lon": 85.0823},
+        {"lat": 20.8711, "lon": 85.0856},
+        {"lat": 20.8689, "lon": 85.0889},
+        {"lat": 20.8667, "lon": 85.0917},
+        {"lat": 20.8645, "lon": 85.0945}
+      ],
+      "alternate_branches": {}
+    },
+    "route_7": {
+      "name": "Circular Route - City Perimeter",
+      "route_id": "route_7",
+      "description": "Circular route covering city outskirts",
+      "stops": [
+        {
+          "stop_id": "stop_1",
+          "name": "North Gate",
+          "lat": 20.8778,
+          "lon": 85.1001,
+          "is_endpoint": true
+        },
+        {
+          "stop_id": "stop_2",
+          "name": "East Junction",
+          "lat": 20.8734,
+          "lon": 85.1223,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_3",
+          "name": "South Terminal",
+          "lat": 20.8401,
+          "lon": 85.1178,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_4",
+          "name": "West Plaza",
+          "lat": 20.8445,
+          "lon": 85.0856,
+          "is_endpoint": false
+        },
+        {
+          "stop_id": "stop_5",
+          "name": "North Gate Return",
+          "lat": 20.8778,
+          "lon": 85.1001,
+          "is_endpoint": true
+        }
+      ],
+      "waypoints": [
+        {"lat": 20.8778, "lon": 85.1001},
+        {"lat": 20.8767, "lon": 85.1067},
+        {"lat": 20.8756, "lon": 85.1134},
+        {"lat": 20.8745, "lon": 85.1178},
+        {"lat": 20.8734, "lon": 85.1223},
+        {"lat": 20.8667, "lon": 85.1212},
+        {"lat": 20.8601, "lon": 85.1201},
+        {"lat": 20.8534, "lon": 85.1189},
+        {"lat": 20.8467, "lon": 85.1178},
+        {"lat": 20.8401, "lon": 85.1178},
+        {"lat": 20.8412, "lon": 85.1112},
+        {"lat": 20.8423, "lon": 85.1045},
+        {"lat": 20.8434, "lon": 85.0978},
+        {"lat": 20.8445, "lon": 85.0856},
+        {"lat": 20.8512, "lon": 85.0867},
+        {"lat": 20.8578, "lon": 85.0878},
+        {"lat": 20.8645, "lon": 85.0889},
+        {"lat": 20.8712, "lon": 85.0923},
+        {"lat": 20.8778, "lon": 85.1001}
+      ],
+      "alternate_branches": {}
+    }
+  },
+  "buses": {
+    "101": {"route_id": "route_1", "start_offset_minutes": 0},
+    "102": {"route_id": "route_2", "start_offset_minutes": 2},
+    "103": {"route_id": "route_3", "start_offset_minutes": 4},
+    "104": {"route_id": "route_4", "start_offset_minutes": 6},
+    "105": {"route_id": "route_5", "start_offset_minutes": 8},
+    "106": {"route_id": "route_6", "start_offset_minutes": 10},
+    "107": {"route_id": "route_7", "start_offset_minutes": 12}
+  }
+}
