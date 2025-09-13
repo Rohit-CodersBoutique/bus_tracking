@@ -2,15 +2,7 @@
 const express = require('express');
 const router = express.Router();
 
-// Optional: aiClient (only require if you plan to call it here)
-let aiClient;
-try {
-  ({ aiClient } = require('../services/aiClient'));
-} catch (e) {
-  aiClient = null;
-}
-
-// Controller (should exist)
+// Try to load authController if present; otherwise we'll use placeholders.
 let authController;
 try {
   authController = require('../controllers/authController');
@@ -19,69 +11,66 @@ try {
   console.warn('authController not found - routes will use simple placeholders');
 }
 
-// Simple validation helpers
-function requireFields(fields) {
-  return (req, res, next) => {
-    const missing = fields.filter(f => {
-      const v = req.body?.[f];
-      return v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
-    });
-    if (missing.length) return res.status(400).json({ message: `Missing fields: ${missing.join(', ')}` });
-    next();
-  };
-}
-
-// Whoami
+// WHOAMI /me - simple health route for auth
 router.get('/me', (req, res) => {
   if (req.user) return res.json({ ok: true, user: req.user });
   return res.json({ ok: true, user: null });
 });
 
-// Login - uses authController.login if present, otherwise a simple mock
-router.post('/login', requireFields(['email', 'password']), async (req, res) => {
-  try {
-    if (authController && typeof authController.login === 'function') {
-      return authController.login(req, res);
-    }
-
-    // fallback: try to support phoneOrEmail as well
-    const { email, password, phoneOrEmail } = req.body;
-    const identifier = phoneOrEmail || email;
-    if (!identifier || !password) return res.status(400).json({ message: 'identifier and password required' });
-
-    // mocked response for local testing
-    return res.json({ ok: true, token: 'test-token', user: { identifier } });
-  } catch (err) {
-    console.error('auth/login error', err);
-    return res.status(500).json({ message: err.message || 'internal error' });
-  }
-});
-
-// Register - uses authController.register if present, otherwise simple placeholder
-router.post('/register', requireFields(['name', 'password', 'email']), async (req, res) => {
+/**
+ * POST /api/auth/register
+ * Body expected: { name, email, phone, password }
+ * If you have authController.register it will be used, otherwise a simple placeholder is returned.
+ */
+router.post('/register', async (req, res, next) => {
   try {
     if (authController && typeof authController.register === 'function') {
-      return authController.register(req, res);
+      return authController.register(req, res, next);
     }
 
-    // fallback mocked registration
-    const { name, email } = req.body;
-    return res.status(201).json({ ok: true, user: { name, email } });
+    // Simple placeholder validation + response for local/dev testing
+    const { name, email, phone, password } = req.body || {};
+    const missing = [];
+    if (!name) missing.push('name');
+    if (!email && !phone) missing.push('email/phone');
+    if (!password) missing.push('password');
+    if (missing.length) return res.status(400).json({ message: `Missing fields: ${missing.join(', ')}` });
+
+    // Mock created user response
+    return res.status(201).json({ ok: true, user: { name, email, phone } });
   } catch (err) {
-    console.error('auth/register error', err);
-    return res.status(500).json({ message: err.message || 'internal error' });
+    next(err);
   }
 });
 
-// Optional: example route that uses aiClient if you want it
-router.post('/eta-demo', async (req, res) => {
+/**
+ * POST /api/auth/login
+ * Accepts either { email, password } OR { phoneOrEmail, password }.
+ * Normalizes identifier into req.body.phoneOrEmail and delegates to controller if present.
+ */
+router.post('/login', async (req, res, next) => {
   try {
-    if (!aiClient) return res.status(501).json({ message: 'AI client not configured' });
-    const result = await aiClient.predictETA(req.body);
-    res.json({ ok: true, result });
+    // Accept either email or phoneOrEmail
+    const { email, phoneOrEmail, password } = req.body || {};
+
+    // Validate: need identifier + password
+    if ((!email && !phoneOrEmail) || !password) {
+      return res.status(400).json({ message: 'Missing fields: phoneOrEmail/email and password required' });
+    }
+
+    // Normalize so controller can rely on phoneOrEmail field
+    req.body.phoneOrEmail = phoneOrEmail || email;
+
+    // If real controller exists, call it
+    if (authController && typeof authController.login === 'function') {
+      return authController.login(req, res, next);
+    }
+
+    // Fallback: simple verification (not secure) for local testing
+    // In a real app you'd check the DB; here we just return a test token
+    return res.json({ ok: true, token: 'test-token', user: { identifier: req.body.phoneOrEmail } });
   } catch (err) {
-    console.error('ai/eta-demo error', err);
-    res.status(500).json({ message: err.message || 'internal error' });
+    next(err);
   }
 });
 
