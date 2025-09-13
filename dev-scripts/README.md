@@ -339,7 +339,7 @@ Key areas for extension:
 
 ## License
 
-This simulator is part of the Phoenicia Bus Tracking System, developed for Smart India Hackathon 2025.
+This simulator is part of the Bus Mitra Bus Tracking System, developed for Smart India Hackathon 2025.
 
 ## Support
 

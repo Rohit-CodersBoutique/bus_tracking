@@ -1,0 +1,5 @@
+timestamp,bus_id,route_id,lat,lon,speed_kmh,heading,status,next_stop_id,prev_stop_id,distance_to_next_stop_m,event,note
+2025-09-12T23:24:38.866327,101,route_1,20.846659,85.102092,36.0,0.0,dwell,stop_2,stop_1,452.9,,
+2025-09-12T23:24:43.085553,102,route_2,20.82341,85.087606,20.6,0.0,dwell,stop_2,stop_1,676.8,,
+2025-09-12T23:24:47.247458,103,route_3,20.844472,85.093409,26.9,0.0,dwell,stop_2,stop_1,518.6,,
+2025-09-12T23:24:51.546704,104,route_4,20.861184,85.082266,25.6,0.0,dwell,stop_2,stop_1,518.5,,

@@ -32,10 +32,10 @@ import sys
 
 # Configuration
 CONFIG = {
-    "number_of_buses": 7,
-    "bus_ids": [101, 102, 103, 104, 105, 106, 107],
+    "number_of_buses": 5,
+    "bus_ids": ["68c460ece4c189739650b047", "68c460ece4c189739650b048", "68c460ece4c189739650b049", "68c460ece4c189739650b04a", "68c460ece4c189739650b04b"],
     "update_interval_seconds": 6,
-    "endpoint_url": "http://localhost:3000/api/driver/update-location",
+    "endpoint_url": "http://localhost:5001/api/driver/update-location",
     "ai_endpoint_url": "http://localhost:5002",
     "route_deviation_threshold_m": 50,
     "dwell_times": {
@@ -528,11 +528,11 @@ class GPSSimulator:
         
         # Prepare telemetry payload
         telemetry = {
-            "bus_id": bus.bus_id,
+            "busId": bus.bus_id,
             "timestamp": datetime.now().isoformat(),
             "lat": round(jittered_pos.lat, 6),
             "lon": round(jittered_pos.lon, 6),
-            "speed_kmh": round(bus.speed_kmh, 1),
+            "speed": round(bus.speed_kmh, 1),
             "heading": round(bus.heading, 1),
             "route_id": bus.route_id,
             "next_stop_id": next_stop,
@@ -547,8 +547,8 @@ class GPSSimulator:
         with open(self.telemetry_csv, 'a', newline='') as f:
             writer = csv.writer(f)
             writer.writerow([
-                telemetry["timestamp"], telemetry["bus_id"], telemetry["route_id"],
-                telemetry["lat"], telemetry["lon"], telemetry["speed_kmh"],
+                telemetry["timestamp"], telemetry["busId"], telemetry["route_id"],
+                telemetry["lat"], telemetry["lon"], telemetry["speed"],
                 telemetry["heading"], telemetry["status"], telemetry["next_stop_id"],
                 telemetry["prev_stop_id"], telemetry["distance_to_next_stop_m"],
                 telemetry["event"], telemetry["note"]
@@ -588,7 +588,7 @@ class GPSSimulator:
                 "weather_condition": random.randint(1, 3),
                 "trip_duration": 25,
                 "distance": random.uniform(5, 20),
-                "preferred_bus_id": telemetry["bus_id"]
+                "preferred_bus_id": telemetry["busId"]
             }
             
             response = requests.post(

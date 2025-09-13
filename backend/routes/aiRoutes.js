@@ -1,4 +1,4 @@
-// FILE: routes/aiRoutes.js
+// routes/aiRoutes.js
 const express = require('express');
 const router = express.Router();
 
@@ -30,24 +30,57 @@ router.get('/status', async (req, res) => {
   }
 });
 
+// POST: AI ETA prediction
 router.post('/predict-eta', async (req, res) => {
   try {
     const result = await aiClient.predictETA(req.body);
     res.json(result);
   } catch (e) {
-    res.status(502).json({ error: 'AI/ETA failed', detail: String(e.message || e) });
+    res.status(502).json({ error: 'ETA prediction failed', detail: String(e.message || e) });
   }
 });
 
+// POST: AI anomaly detection
 router.post('/predict-anomaly', async (req, res) => {
   try {
     const result = await aiClient.anomaly(req.body);
     res.json(result);
   } catch (e) {
-    res.status(502).json({ error: 'AI/Anomaly failed', detail: String(e.message || e) });
+    res.status(502).json({ error: 'Anomaly prediction failed', detail: String(e.message || e) });
   }
 });
 
+// POST: AI safety prediction
+router.post('/predict-safety', async (req, res) => {
+  try {
+    const result = await aiClient.safety(req.body);
+    res.json(result);
+  } catch (e) {
+    res.status(502).json({ error: 'Safety prediction failed', detail: String(e.message || e) });
+  }
+});
+
+// POST: AI peak hour prediction
+router.post('/predict-peak', async (req, res) => {
+  try {
+    const result = await aiClient.peak(req.body);
+    res.json(result);
+  } catch (e) {
+    res.status(502).json({ error: 'Peak prediction failed', detail: String(e.message || e) });
+  }
+});
+
+// POST: AI recommendations
+router.post('/recommend', async (req, res) => {
+  try {
+    const result = await aiClient.recommend(req.body);
+    res.json(result);
+  } catch (e) {
+    res.status(502).json({ error: 'Recommendation failed', detail: String(e.message || e) });
+  }
+});
+
+// POST: AI comprehensive inference
 router.post('/infer', async (req, res) => {
   try {
     const result = await aiClient.inferAll(req.body);
@@ -58,4 +91,3 @@ router.post('/infer', async (req, res) => {
 });
 
 module.exports = router;
-

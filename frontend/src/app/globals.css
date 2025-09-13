@@ -1,79 +1,80 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "leaflet/dist/leaflet.css";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Updated color tokens for green (sustainability) + blue (trust/transport) theme */
-  --background: oklch(1 0 0); /* White */
-  --foreground: oklch(0.2 0.05 142); /* Dark green for text */
-  --card: oklch(0.98 0.01 142); /* Very light green for cards */
-  --card-foreground: oklch(0.2 0.05 142);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.05 142);
-  --primary: oklch(0.55 0.15 142); /* Green primary - #4CAF50 equivalent */
-  --primary-foreground: oklch(1 0 0); /* White text on primary */
-  --secondary: oklch(0.6 0.2 220); /* Blue secondary - #2196F3 equivalent */
-  --secondary-foreground: oklch(1 0 0);
-  --muted: oklch(0.95 0.01 142); /* Light gray with green tint */
-  --muted-foreground: oklch(0.5 0.02 142); /* Medium gray */
-  --accent: oklch(0.6 0.2 220); /* Blue accent */
-  --accent-foreground: oklch(1 0 0);
-  --destructive: oklch(0.6 0.2 15); /* Red for destructive actions */
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.85 0.01 142); /* Light border with green tint */
-  --input: oklch(0.98 0.01 142); /* Light input background */
-  --ring: oklch(0.6 0.2 220); /* Blue focus ring */
-  --chart-1: oklch(0.55 0.15 142); /* Green */
-  --chart-2: oklch(0.6 0.2 220); /* Blue */
-  --chart-3: oklch(0.7 0.15 85); /* Yellow */
-  --chart-4: oklch(0.65 0.2 45); /* Orange */
-  --chart-5: oklch(0.6 0.2 15); /* Red */
+  /* Minimal aesthetic for edgy, data-driven look */
+  --background: #FAFAFA; /* Cool White */
+  --foreground: #263238; /* Deep Charcoal */
+  --card: #FAFAFA; /* Cool White for cards */
+  --card-foreground: #263238;
+  --popover: #FFFFFF;
+  --popover-foreground: #263238;
+  --primary: #009688; /* Primary Teal */
+  --primary-foreground: #FFFFFF; /* White text on teal */
+  --secondary: #263238; /* Deep Charcoal secondary */
+  --secondary-foreground: #FAFAFA;
+  --muted: #F5F5F5; /* Slightly darker cool white */
+  --muted-foreground: #757575; /* Medium gray */
+  --accent: #FFEB3B; /* Bright Yellow accent */
+  --accent-foreground: #263238; /* Dark text on yellow */
+  --destructive: #D32F2F; /* Emergency Red */
+  --destructive-foreground: #FFFFFF;
+  --border: #E0E0E0; /* Light border */
+  --input: #FFFFFF; /* White input background */
+  --ring: #009688; /* Teal focus ring */
+  --chart-1: #009688; /* Primary Teal */
+  --chart-2: #FFEB3B; /* Bright Yellow */
+  --chart-3: #263238; /* Deep Charcoal */
+  --chart-4: #D32F2F; /* Emergency Red */
+  --chart-5: #757575; /* Medium Gray */
   --radius: 0.5rem;
-  --sidebar: oklch(0.98 0.01 142);
-  --sidebar-foreground: oklch(0.2 0.05 142);
-  --sidebar-primary: oklch(0.55 0.15 142);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.6 0.2 220);
-  --sidebar-accent-foreground: oklch(1 0 0);
-  --sidebar-border: oklch(0.85 0.01 142);
-  --sidebar-ring: oklch(0.6 0.2 220);
+  --sidebar: #FAFAFA;
+  --sidebar-foreground: #263238;
+  --sidebar-primary: #009688;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #FFEB3B;
+  --sidebar-accent-foreground: #263238;
+  --sidebar-border: #E0E0E0;
+  --sidebar-ring: #009688;
 }
 
 .dark {
-  /* Updated dark mode colors to maintain green/blue theme */
-  --background: oklch(0.1 0.02 142); /* Very dark green */
-  --foreground: oklch(0.95 0.01 142); /* Light green text */
-  --card: oklch(0.15 0.03 142);
-  --card-foreground: oklch(0.95 0.01 142);
-  --popover: oklch(0.15 0.03 142);
-  --popover-foreground: oklch(0.95 0.01 142);
-  --primary: oklch(0.6 0.15 142); /* Brighter green for dark mode */
-  --primary-foreground: oklch(0.1 0.02 142);
-  --secondary: oklch(0.65 0.2 220); /* Brighter blue for dark mode */
-  --secondary-foreground: oklch(0.1 0.02 142);
-  --muted: oklch(0.2 0.03 142);
-  --muted-foreground: oklch(0.7 0.02 142);
-  --accent: oklch(0.65 0.2 220);
-  --accent-foreground: oklch(0.1 0.02 142);
-  --destructive: oklch(0.65 0.2 15);
-  --destructive-foreground: oklch(0.95 0.01 142);
-  --border: oklch(0.25 0.03 142);
-  --input: oklch(0.2 0.03 142);
-  --ring: oklch(0.65 0.2 220);
-  --chart-1: oklch(0.6 0.15 142);
-  --chart-2: oklch(0.65 0.2 220);
-  --chart-3: oklch(0.75 0.15 85);
-  --chart-4: oklch(0.7 0.2 45);
-  --chart-5: oklch(0.65 0.2 15);
-  --sidebar: oklch(0.15 0.03 142);
-  --sidebar-foreground: oklch(0.95 0.01 142);
-  --sidebar-primary: oklch(0.6 0.15 142);
-  --sidebar-primary-foreground: oklch(0.1 0.02 142);
-  --sidebar-accent: oklch(0.65 0.2 220);
-  --sidebar-accent-foreground: oklch(0.1 0.02 142);
-  --sidebar-border: oklch(0.25 0.03 142);
-  --sidebar-ring: oklch(0.65 0.2 220);
+  /* Dark mode with edgy, data-driven aesthetic */
+  --background: #1A1A1A; /* Very dark charcoal */
+  --foreground: #FAFAFA; /* Cool White text */
+  --card: #212121; /* Dark card background */
+  --card-foreground: #FAFAFA;
+  --popover: #212121;
+  --popover-foreground: #FAFAFA;
+  --primary: #00BCD4; /* Brighter teal for dark mode */
+  --primary-foreground: #000000;
+  --secondary: #37474F; /* Lighter charcoal for secondary */
+  --secondary-foreground: #FAFAFA;
+  --muted: #2C2C2C;
+  --muted-foreground: #B0BEC5;
+  --accent: #FFF176; /* Softer yellow for dark mode */
+  --accent-foreground: #000000;
+  --destructive: #F44336; /* Brighter red for dark mode */
+  --destructive-foreground: #FFFFFF;
+  --border: #424242;
+  --input: #2C2C2C;
+  --ring: #00BCD4;
+  --chart-1: #00BCD4;
+  --chart-2: #FFF176;
+  --chart-3: #37474F;
+  --chart-4: #F44336;
+  --chart-5: #B0BEC5;
+  --sidebar: #212121;
+  --sidebar-foreground: #FAFAFA;
+  --sidebar-primary: #00BCD4;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #FFF176;
+  --sidebar-accent-foreground: #000000;
+  --sidebar-border: #424242;
+  --sidebar-ring: #00BCD4;
 }
 
 /* High Contrast Mode */
@@ -272,5 +273,364 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* Component-Specific Theme Classes for Data-Driven Aesthetic */
+
+/* Primary Navigation & Main Actions */
+.nav-primary {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border: 1px solid hsla(var(--primary), 0.8);
+}
+
+.btn-primary, .btn-track-bus, .btn-book-ticket {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border: 1px solid hsla(var(--primary), 0.8);
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover, .btn-track-bus:hover, .btn-book-ticket:hover {
+  background: hsla(var(--primary), 0.9);
+  border-color: hsl(var(--primary));
+  transform: translateY(-1px);
+}
+
+/* Accent Highlights - Live Data & ETA */
+.live-bus-pin, .bus-marker {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+  border: 2px solid hsl(var(--accent));
+  box-shadow: 0 2px 8px hsla(var(--accent), 0.4);
+  border-radius: 50%;
+  font-weight: 700;
+  animation: pulse-accent 2s infinite;
+}
+
+.eta-highlight, .time-highlight {
+  background: hsla(var(--accent), 0.15);
+  color: hsl(var(--accent-foreground));
+  border: 1px solid hsl(var(--accent));
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-weight: 600;
+  display: inline-block;
+}
+
+/* Emergency & SOS - High Contrast */
+.sos-alert, .emergency-button {
+  background: hsl(var(--destructive));
+  color: hsl(var(--destructive-foreground));
+  border: 2px solid hsl(var(--destructive));
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  animation: pulse-emergency 1.5s infinite;
+}
+
+.sos-alert:hover, .emergency-button:hover {
+  background: hsla(var(--destructive), 0.9);
+  box-shadow: 0 4px 12px hsla(var(--destructive), 0.5);
+}
+
+/* Data Cards with Minimal Aesthetic */
+.data-card {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  box-shadow: 0 1px 3px hsla(var(--foreground), 0.1);
+  transition: all 0.2s ease;
+}
+
+.data-card:hover {
+  border-color: hsl(var(--primary));
+  box-shadow: 0 4px 12px hsla(var(--primary), 0.15);
+}
+
+.data-label {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.data-value {
+  color: hsl(var(--foreground));
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+/* Animations for Live Elements */
+@keyframes pulse-accent {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.05); }
+}
+
+@keyframes pulse-emergency {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Responsive Design Utilities */
+@media (max-width: 768px) {
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+  .data-card {
+    padding: 1rem;
+  }
+  
+  .data-value {
+    font-size: 1.125rem;
+  }
+  
+  .eta-highlight {
+    padding: 1px 6px;
+    font-size: 0.75rem;
+  }
+  
+  .live-bus-pin {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .data-value {
+    font-size: 1rem;
+  }
+  
+  .data-label {
+    font-size: 0.75rem;
+  }
+  
+  .nav-primary {
+    padding: 1rem;
+  }
+  
+  .btn-primary, .btn-track-bus, .btn-book-ticket {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Mobile-first Grid Layouts */
+.mobile-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .mobile-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .mobile-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Touch-friendly Interactive Elements */
+@media (hover: none) and (pointer: coarse) {
+  .data-card:hover {
+    transform: none;
+    border-color: hsl(var(--border));
+    box-shadow: 0 1px 3px hsla(var(--foreground), 0.1);
+  }
+  
+  .btn-primary:hover, .btn-track-bus:hover, .btn-book-ticket:hover {
+    transform: none;
+    background: hsl(var(--primary));
+  }
+  
+  /* Increase touch targets */
+  .btn-primary, .btn-track-bus, .btn-book-ticket {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Accessibility Enhancements */
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .data-card {
+    border-width: 2px;
+  }
+  
+  .btn-primary, .btn-track-bus, .btn-book-ticket {
+    border-width: 2px;
+    font-weight: 700;
+  }
+  
+  .eta-highlight {
+    border-width: 2px;
+    font-weight: 700;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .live-bus-pin,
+  .sos-alert,
+  .emergency-button {
+    animation: none;
+  }
+  
+  .btn-primary:hover, .btn-track-bus:hover, .btn-book-ticket:hover {
+    transform: none;
+    transition: none;
+  }
+  
+  .data-card:hover {
+    transform: none;
+    transition: background-color 0.1s ease;
+  }
+}
+
+/* Focus indicators for keyboard navigation */
+.btn-primary:focus-visible,
+.btn-track-bus:focus-visible,
+.btn-book-ticket:focus-visible,
+.data-card:focus-visible {
+  outline: 2px solid hsl(var(--accent));
+  outline-offset: 2px;
+}
+
+/* Screen reader only content */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Scrollbar Utilities */
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 4px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--border));
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--border) / 0.8);
+  }
+  
+  .scrollbar-track-transparent::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  .scrollbar-thumb-border\/30::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--border) / 0.3);
+  }
+  
+  .hover\:scrollbar-thumb-border\/50:hover::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--border) / 0.5);
+  }
+}
+
+/* Mobile-First Responsive Utilities */
+@layer utilities {
+  /* Safe area utilities for modern mobile devices */
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  /* Mobile viewport fixes */
+  .min-h-screen-mobile {
+    min-height: 100vh;
+    min-height: 100svh; /* Use small viewport height on mobile */
+  }
+  
+  /* Touch-friendly sizing */
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Mobile-optimized spacing */
+  .mobile-padding {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+  
+  @media (min-width: 640px) {
+    .mobile-padding {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+      padding-top: 1rem;
+      padding-bottom: 1rem;
+    }
+  }
+  
+  /* Prevent text selection on interactive elements */
+  .select-none-touch {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  
+  /* Better mobile tap targets */
+  .tap-highlight-transparent {
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  /* Mobile container fixes */
+  .mobile-container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  
+  /* Better mobile grid layouts */
+  .mobile-grid {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: 1fr;
+  }
+  
+  @media (min-width: 640px) {
+    .mobile-grid {
+      gap: 1rem;
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  @media (min-width: 1024px) {
+    .mobile-grid {
+      gap: 1.5rem;
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
 }

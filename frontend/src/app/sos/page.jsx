@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { DashboardHeader } from "../../components/dashboard/dashboard-header"
+import { PageLayout } from "../../components/layout/page-layout"
 import { EmergencyContacts } from "../../components/sos/emergency-contacts"
 import { LocationSharing } from "../../components/sos/location-sharing"
 import { EmergencyHistory } from "../../components/sos/emergency-history"
@@ -33,9 +33,8 @@ export default function SOSPage() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-background">
-      <DashboardHeader />
-      <main className="container mx-auto px-4 py-6 space-y-6">
+    <PageLayout showSOS={false}>
+      <div className="container mx-auto px-4 py-6 space-y-6">
         {/* Emergency Header */}
         <Card className="bg-destructive/5 border-destructive/20">
           <CardHeader>
@@ -87,7 +86,7 @@ export default function SOSPage() {
             <EmergencyHistory />
           </TabsContent>
         </Tabs>
-      </main>
-    </div>
+      </div>
+    </PageLayout>
   )
 }

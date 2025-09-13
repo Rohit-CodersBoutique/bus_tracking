@@ -382,12 +382,10 @@
     }
   },
   "buses": {
-    "101": {"route_id": "route_1", "start_offset_minutes": 0},
-    "102": {"route_id": "route_2", "start_offset_minutes": 2},
-    "103": {"route_id": "route_3", "start_offset_minutes": 4},
-    "104": {"route_id": "route_4", "start_offset_minutes": 6},
-    "105": {"route_id": "route_5", "start_offset_minutes": 8},
-    "106": {"route_id": "route_6", "start_offset_minutes": 10},
-    "107": {"route_id": "route_7", "start_offset_minutes": 12}
+    "68c460ece4c189739650b047": {"route_id": "route_1", "start_offset_minutes": 0},
+    "68c460ece4c189739650b048": {"route_id": "route_2", "start_offset_minutes": 5},
+    "68c460ece4c189739650b049": {"route_id": "route_1", "start_offset_minutes": 15},
+    "68c460ece4c189739650b04a": {"route_id": "route_2", "start_offset_minutes": 10},
+    "68c460ece4c189739650b04b": {"route_id": "route_1", "start_offset_minutes": 20}
   }
 }

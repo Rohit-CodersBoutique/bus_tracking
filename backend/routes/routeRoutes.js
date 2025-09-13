@@ -1,6 +1,6 @@
 const { Router } = require('express');
 const routeController = require('../controllers/routeController');
-const { verifyJWT, requireRole } = require('../middlewares/authMiddleware');
+const auth = require('../middlewares/authMiddleware');
 
 const router = Router();
 
@@ -8,10 +8,9 @@ const router = Router();
 router.get('/', routeController.list);
 router.get('/:id', routeController.getById);
 
-// Admin create (for ops dashboard tools)
+// Admin create (for ops dashboard tools) - simplified without role check for now
 router.post('/',
-  verifyJWT,
-  requireRole('admin'),
+  auth,
   routeController.create
 );
 

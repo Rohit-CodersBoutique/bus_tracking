@@ -62,10 +62,16 @@ export function BusDetailsCard({ bus, onTrack }) {
     }
   }
 
-  const occupancyPercentage = (bus.currentPassengers / bus.capacity) * 100
+  const occupancyPercentage = ((bus.currentPassengers || 0) / (bus.capacity || 1)) * 100
 
-  const currentStopIndex = bus.stops.findIndex((stop) => stop.status === "current")
-  const progressPercentage = currentStopIndex >= 0 ? ((currentStopIndex + 1) / bus.stops.length) * 100 : 0
+  const getOccupancyLevel = (percentage) => {
+    if (percentage < 30) return "Low"
+    if (percentage < 70) return "Medium"
+    return "High"
+  }
+
+  const currentStopIndex = (bus.stops || []).findIndex((stop) => stop.status === "current")
+  const progressPercentage = currentStopIndex >= 0 ? ((currentStopIndex + 1) / ((bus.stops || []).length)) * 100 : 0
 
   return (
     <Card className="w-full">
@@ -74,11 +80,11 @@ export function BusDetailsCard({ bus, onTrack }) {
           <div>
             <CardTitle className="flex items-center gap-2">
               <Navigation className="w-5 h-5 text-primary" />
-              {bus.route}
+              {bus.route || 'Unknown Route'}
             </CardTitle>
-            <p className="text-sm text-muted-foreground">Driver: {bus.driver}</p>
+            <p className="text-sm text-muted-foreground">Driver: {bus.driver || 'Unknown Driver'}</p>
           </div>
-          <Badge className={`${getStatusColor(bus.status)}`}>{bus.status}</Badge>
+          <Badge className={`${getStatusColor(bus.status || 'unknown')}`}>{bus.status || 'Unknown'}</Badge>
         </div>
       </CardHeader>
 
@@ -90,10 +96,10 @@ export function BusDetailsCard({ bus, onTrack }) {
               <Clock className="w-4 h-4" />
               <span>Next Stop ETA</span>
             </div>
-            <p className="text-2xl font-bold text-primary">{bus.eta}</p>
+            <p className="text-2xl font-bold text-primary">{bus.eta || 'N/A'}</p>
             <p className="text-sm text-muted-foreground flex items-center gap-1">
               <MapPin className="w-3 h-3" />
-              {bus.nextStop}
+              {bus.nextStop || 'Unknown Stop'}
             </p>
           </div>
 
@@ -102,7 +108,7 @@ export function BusDetailsCard({ bus, onTrack }) {
               <Users className="w-4 h-4" />
               <span>Occupancy</span>
             </div>
-            <p className={`text-2xl font-bold ${getOccupancyColor(bus.occupancy)}`}>{bus.occupancy}</p>
+            <p className={`text-2xl font-bold ${getOccupancyColor(getOccupancyLevel(occupancyPercentage))}`}>{getOccupancyLevel(occupancyPercentage)}</p>
             <div className="space-y-1">
               <Progress value={occupancyPercentage} className="h-2" />
               <p className="text-xs text-muted-foreground">
@@ -153,7 +159,7 @@ export function BusDetailsCard({ bus, onTrack }) {
               <Zap className="w-3 h-3" />
               Speed
             </div>
-            <p className="font-semibold">{bus.speed} km/h</p>
+            <p className="font-semibold">{bus.speed || 0} km/h</p>
           </div>
 
           <div className="text-center">
@@ -161,7 +167,7 @@ export function BusDetailsCard({ bus, onTrack }) {
               <Navigation className="w-3 h-3" />
               Heading
             </div>
-            <p className="font-semibold">{bus.heading}°</p>
+            <p className="font-semibold">{bus.heading || 0}°</p>
           </div>
 
           <div className="text-center">
@@ -170,7 +176,7 @@ export function BusDetailsCard({ bus, onTrack }) {
               Location
             </div>
             <p className="font-semibold text-xs">
-              {bus.lat.toFixed(3)}, {bus.lng.toFixed(3)}
+              {bus.position ? `${bus.position[0].toFixed(3)}, ${bus.position[1].toFixed(3)}` : 'N/A'}
             </p>
           </div>
         </div>

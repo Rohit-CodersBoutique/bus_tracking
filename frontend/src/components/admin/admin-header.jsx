@@ -13,12 +13,12 @@ export function AdminHeader() {
             <div className="flex items-center gap-2">
               <Shield className="w-6 h-6 text-primary" />
               <div>
-                <h1 className="text-xl font-bold">Phoenicia Admin</h1>
+                <h1 className="text-xl font-bold">Bus Mitra Admin</h1>
                 <p className="text-sm text-muted-foreground">Transport Authority Dashboard</p>
               </div>
             </div>
             <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
-              Indore Municipal Corporation
+              Angul Municipal Corporation
             </Badge>
           </div>
 

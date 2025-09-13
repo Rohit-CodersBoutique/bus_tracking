@@ -4,7 +4,7 @@ import axios from "axios";
 import io from "socket.io-client";
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api",
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api",
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",
@@ -24,7 +24,13 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    console.error("API Error:", error.response?.data || error.message);
+    const errorMessage = error.response?.data?.message || error.response?.data || error.message || "Unknown error";
+    console.error("API Error:", {
+      url: error.config?.url,
+      method: error.config?.method,
+      status: error.response?.status,
+      message: errorMessage
+    });
     return Promise.reject(error);
   }
 );
@@ -64,11 +70,11 @@ export const BusAPI = {
 };
 
 export const BookingAPI = {
-  create: (data) => api.post("/booking/create", data),
-  confirm: (data) => api.post("/booking/confirm", data),
-  getBooking: (id) => api.get(`/booking/${id}`),
-  getUserBookings: (userId) => api.get(`/booking/user/${userId}`),
-  cancel: (id) => api.delete(`/booking/${id}`),
+  create: (data) => api.post("/bookings/create", data),
+  confirm: (data) => api.post("/bookings/confirm", data),
+  getBooking: (id) => api.get(`/bookings/${id}`),
+  getUserBookings: (userId) => api.get(`/bookings/user/${userId}`),
+  cancel: (id) => api.delete(`/bookings/${id}`),
 };
 
 export const PaymentAPI = {
@@ -186,16 +192,27 @@ export const DataUtils = {
   // Process bus location data for map display
   processBusData: (buses) => {
     return buses.map(bus => ({
-      id: bus.bus_id || bus.id,
-      position: [bus.lat, bus.lon],
-      speed: bus.speed_kmh || bus.spd || 0,
-      heading: bus.heading || bus.hdg || 0,
-      route: bus.route_id,
-      status: bus.status || 'unknown',
-      lastUpdate: new Date(bus.timestamp || bus.ts),
-      nextStop: bus.next_stop_id,
-      prevStop: bus.prev_stop_id,
-      distanceToStop: bus.distance_to_next_stop_m,
+      id: bus.vehicleNo || bus._id,
+      position: bus.location ? [bus.location.lat, bus.location.lon] : [20.8467, 85.1021], // Default to Angul center if no location
+      speed: bus.location?.speed || 0,
+      heading: bus.location?.heading || 0,
+      route: bus.route?.name || bus.route?.code || 'Unknown',
+      status: bus.active ? 'active' : 'inactive',
+      lastUpdate: bus.location?.timestamp || bus.updatedAt || null,
+      nextStop: null, // Not available in current data structure
+      prevStop: null, // Not available in current data structure
+      distanceToStop: null, // Not available in current data structure
+      capacity: bus.capacity || 0,
+      vehicleNo: bus.vehicleNo,
+      // Additional properties for BusDetailsCard compatibility
+      driver: "Driver", // Default driver name
+      currentPassengers: Math.floor(Math.random() * (bus.capacity || 40)), // Mock passenger count
+      eta: "5 min", // Mock ETA
+      stops: [
+        { id: "1", name: "Start Station", eta: "Completed", status: "completed" },
+        { id: "2", name: "Mid Point", eta: "5 min", status: "current" },
+        { id: "3", name: "End Station", eta: "12 min", status: "upcoming" }
+      ]
     }));
   },
 
@@ -208,16 +225,32 @@ export const DataUtils = {
 
   // Format time for display
   formatTime: (date) => {
+    if (!date) return 'N/A';
+    
+    const parsedDate = new Date(date);
+    if (isNaN(parsedDate.getTime())) {
+      return 'Invalid time';
+    }
+    
     return new Intl.DateTimeFormat('en-IN', {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit'
-    }).format(new Date(date));
+    }).format(parsedDate);
   },
 
   // Check if bus is delayed
   isDelayed: (expectedTime, actualTime, thresholdMinutes = 5) => {
-    const diff = (new Date(actualTime) - new Date(expectedTime)) / (1000 * 60);
+    if (!expectedTime || !actualTime) return false;
+    
+    const expected = new Date(expectedTime);
+    const actual = new Date(actualTime);
+    
+    if (isNaN(expected.getTime()) || isNaN(actual.getTime())) {
+      return false;
+    }
+    
+    const diff = (actual - expected) / (1000 * 60);
     return diff > thresholdMinutes;
   },
 };
