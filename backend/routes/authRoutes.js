@@ -1,76 +1,104 @@
-// backend/routes/authRoutes.js
-const express = require('express');
+const express = require("express");
+const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 const router = express.Router();
 
-// Try to load authController if present; otherwise we'll use placeholders.
-let authController;
-try {
-  authController = require('../controllers/authController');
-} catch (e) {
-  authController = null;
-  console.warn('authController not found - routes will use simple placeholders');
-}
+const JWT_SECRET = process.env.JWT_SECRET || "supersecretkey";
 
-// WHOAMI /me - simple health route for auth
+// Whoami endpoint for checking current user
 router.get('/me', (req, res) => {
   if (req.user) return res.json({ ok: true, user: req.user });
   return res.json({ ok: true, user: null });
 });
 
-/**
- * POST /api/auth/register
- * Body expected: { name, email, phone, password }
- * If you have authController.register it will be used, otherwise a simple placeholder is returned.
- */
-router.post('/register', async (req, res, next) => {
+// Registration endpoint - sends OTP
+router.post("/register", async (req, res) => {
   try {
-    if (authController && typeof authController.register === 'function') {
-      return authController.register(req, res, next);
+    const { phone, name } = req.body;
+
+    if (!phone) {
+      return res.status(400).json({
+        success: false,
+        message: "Phone number is required"
+      });
     }
 
-    // Simple placeholder validation + response for local/dev testing
-    const { name, email, phone, password } = req.body || {};
-    const missing = [];
-    if (!name) missing.push('name');
-    if (!email && !phone) missing.push('email/phone');
-    if (!password) missing.push('password');
-    if (missing.length) return res.status(400).json({ message: `Missing fields: ${missing.join(', ')}` });
+    console.log(`OTP request for phone: ${phone}`);
+    
+    // In a real app, you would send SMS here
+    // For demo, we'll just log the OTP to console
+    const otp = "123456";
+    console.log(`OTP for ${phone}: ${otp}`);
 
-    // Mock created user response
-    return res.status(201).json({ ok: true, user: { name, email, phone } });
-  } catch (err) {
-    next(err);
+    res.json({
+      success: true,
+      message: "OTP sent successfully. Use 123456 for demo."
+    });
+  } catch (error) {
+    console.error("Registration error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error during registration"
+    });
   }
 });
 
-/**
- * POST /api/auth/login
- * Accepts either { email, password } OR { phoneOrEmail, password }.
- * Normalizes identifier into req.body.phoneOrEmail and delegates to controller if present.
- */
-router.post('/login', async (req, res, next) => {
+// Login endpoint - verifies OTP
+router.post("/login", async (req, res) => {
   try {
-    // Accept either email or phoneOrEmail
-    const { email, phoneOrEmail, password } = req.body || {};
+    const { phone, otp } = req.body;
 
-    // Validate: need identifier + password
-    if ((!email && !phoneOrEmail) || !password) {
-      return res.status(400).json({ message: 'Missing fields: phoneOrEmail/email and password required' });
+    // For demo purposes, accept any 6-digit OTP or specifically "123456"
+    if (!phone || !otp || otp.length !== 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Phone number and 6-digit OTP are required"
+      });
     }
 
-    // Normalize so controller can rely on phoneOrEmail field
-    req.body.phoneOrEmail = phoneOrEmail || email;
-
-    // If real controller exists, call it
-    if (authController && typeof authController.login === 'function') {
-      return authController.login(req, res, next);
+    // Find or create user
+    let user = await User.findOne({ phone }).catch(() => null);
+    if (!user) {
+      user = new User({
+        phone,
+        fullName: "Demo User",
+        isVerified: true
+      });
+      try {
+        await user.save();
+      } catch (err) {
+        // If User model doesn't exist, create a mock user
+        user = {
+          _id: "demo-user-id",
+          phone,
+          fullName: "Demo User"
+        };
+      }
     }
 
-    // Fallback: simple verification (not secure) for local testing
-    // In a real app you'd check the DB; here we just return a test token
-    return res.json({ ok: true, token: 'test-token', user: { identifier: req.body.phoneOrEmail } });
-  } catch (err) {
-    next(err);
+    // Generate token
+    const token = jwt.sign(
+      { userId: user._id, phone: user.phone }, 
+      JWT_SECRET, 
+      { expiresIn: "7d" }
+    );
+
+    res.json({
+      success: true,
+      message: "Login successful",
+      token,
+      user: {
+        id: user._id,
+        name: user.fullName,
+        phone: user.phone
+      }
+    });
+  } catch (error) {
+    console.error("Login error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error during login"
+    });
   }
 });
 

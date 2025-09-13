@@ -5,10 +5,13 @@ const { computeETAUsingAI } = require('../services/etaServices');
 
 exports.updateLocation = async (req, res) => {
   try {
+    console.log("Received location update:", JSON.stringify(req.body, null, 2));
+    
     let { busId, lat, lon, speed, heading, ts, dropLat, dropLon, passengerId } = req.body;
 
     if (!busId || lat == null || lon == null) {
-      return res.status(400).json({ message: 'busId, lat and lon are required' });
+      console.log("Missing required fields:", { busId, lat, lon });
+      return res.status(400).json({ message: "busId, lat and lon are required" });
     }
 
     // normalize and validate numeric inputs
@@ -17,14 +20,19 @@ exports.updateLocation = async (req, res) => {
     speed = speed == null ? undefined : Number(speed);
     heading = heading == null ? undefined : Number(heading);
 
-    if (!isFinite(lat) || !isFinite(lon) ||
-        (speed != null && !isFinite(speed)) ||
-        (heading != null && !isFinite(heading))) {
-      return res.status(400).json({ message: 'lat, lon, speed and heading (if provided) must be numbers' });
+    if (Number.isNaN(lat) || Number.isNaN(lon) || (speed != null && Number.isNaN(speed)) || (heading != null && Number.isNaN(heading))) {
+      console.log("Invalid numeric values:", { lat, lon, speed, heading });
+      return res.status(400).json({ message: "lat, lon, speed and heading (if provided) must be numbers" });
     }
 
+    console.log("Looking for bus with ID:", busId);
     const bus = await Bus.findById(busId);
-    if (!bus) return res.status(404).json({ message: 'Bus not found' });
+    if (!bus) {
+      console.log("Bus not found for ID:", busId);
+      return res.status(404).json({ message: "Bus not found" });
+    }
+
+    console.log("Saving location for bus:", busId);
 
     // Save location
     const location = new BusLocation({
@@ -33,7 +41,11 @@ exports.updateLocation = async (req, res) => {
       lon,
       speed,
       heading,
-      ts: ts ? new Date(ts) : undefined
+      ts: ts ? new Date(ts) : undefined,
+      loc: {
+        type: 'Point',
+        coordinates: [lon, lat] // GeoJSON format: [longitude, latitude]
+      }
     });
     await location.save();
 
@@ -91,7 +103,7 @@ exports.updateLocation = async (req, res) => {
     // Respond to the HTTP caller
     res.json({ success: true, location, eta });
   } catch (err) {
-    console.error('updateLocation error:', err);
-    res.status(500).json({ error: err.message || String(err) });
+    console.error("Error in updateLocation:", err);
+    res.status(500).json({ error: err.message });
   }
 };

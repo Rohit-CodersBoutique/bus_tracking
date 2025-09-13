@@ -14,9 +14,9 @@ export function AccessibilityProvider({ children }) {
 
   useEffect(() => {
     // Load preferences from localStorage
-    const savedLanguage = localStorage.getItem("phoenicia-language")
-    const savedHighContrast = localStorage.getItem("phoenicia-high-contrast") === "true"
-    const savedFontSize = localStorage.getItem("phoenicia-font-size")
+    const savedLanguage = localStorage.getItem("bus-mitra-language")
+    const savedHighContrast = localStorage.getItem("bus-mitra-high-contrast") === "true"
+    const savedFontSize = localStorage.getItem("bus-mitra-font-size")
 
     if (savedLanguage) setLanguage(savedLanguage)
     if (savedHighContrast) setHighContrast(savedHighContrast)
@@ -30,7 +30,7 @@ export function AccessibilityProvider({ children }) {
     } else {
       document.documentElement.classList.remove("high-contrast")
     }
-    localStorage.setItem("phoenicia-high-contrast", highContrast.toString())
+    localStorage.setItem("bus-mitra-high-contrast", highContrast.toString())
   }, [highContrast])
 
   useEffect(() => {
@@ -41,12 +41,12 @@ export function AccessibilityProvider({ children }) {
     } else if (fontSize === "extra-large") {
       document.documentElement.classList.add("font-extra-large")
     }
-    localStorage.setItem("phoenicia-font-size", fontSize)
+    localStorage.setItem("bus-mitra-font-size", fontSize)
   }, [fontSize])
 
   useEffect(() => {
     // Save language preference
-    localStorage.setItem("phoenicia-language", language)
+    localStorage.setItem("bus-mitra-language", language)
     document.documentElement.lang = language
   }, [language])
 

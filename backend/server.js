@@ -19,6 +19,9 @@ const reportRoutes = require('./routes/reportRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const aiRoutes = require('./routes/aiRoutes');
+const sosRoutes = require('./routes/sosRoutes');
+const routeRoutes = require('./routes/routeRoutes');
+const stopRoutes = require('./routes/stopRoutes');
 
 // WebSocket handler
 const wsHandler = require('./sockets/wsHandler');
@@ -50,17 +53,26 @@ app.use(rateLimit({
 // JSON body parser
 app.use(express.json());
 
-// Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/driver', driverRoutes);
 app.use('/api/bus', busRoutes);
+app.use('/api/buses', busRoutes); // Backward compatibility
 app.use('/api/report', reportRoutes);
+app.use('/api/booking', bookingRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/payment', paymentRoutes);
+app.use('/api/sos', sosRoutes);
+app.use('/api/route', routeRoutes);
+app.use('/api/routes', routeRoutes);
+app.use('/api/stop', stopRoutes);
+app.use('/api/stops', stopRoutes);
 app.use('/api/ai', aiRoutes);
 
-// root
-app.get('/', (_req, res) => res.json({ message: 'Bus Tracking API is running 🚍' }));
+// API root endpoint
+app.get('/api', (req, res) => res.json({ message: 'Bus Tracking API is running 🚍', status: 'ok' }));
+
+// Root
+app.get('/', (req, res) => res.json({ message: 'Bus Tracking API is running 🚍' }));
 
 // Start-up wrapper: connect DB then start server
 (async () => {

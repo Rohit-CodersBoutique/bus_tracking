@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+const mongoose = require('mongoose');
 const { Schema, model } = mongoose;
 
 const CrowdEstimateSchema = new Schema(
@@ -15,4 +15,4 @@ const CrowdEstimateSchema = new Schema(
 
 CrowdEstimateSchema.index({ busId: 1, ts: -1 });
 
-export default model('CrowdEstimate', CrowdEstimateSchema);
+module.exports = model('CrowdEstimate', CrowdEstimateSchema);

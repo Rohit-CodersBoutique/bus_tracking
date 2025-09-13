@@ -18,10 +18,10 @@ export function DashboardHeader() {
               <Menu className="w-5 h-5" />
             </Button>
             <div>
-              <h1 className="text-xl font-bold text-primary">Phoenicia</h1>
+              <h1 className="text-xl font-bold text-primary">Bus Mitra</h1>
               <div className="flex items-center gap-1 text-sm text-muted-foreground">
                 <MapPin className="w-3 h-3" />
-                <span>Indore, MP</span>
+                <span>Angul, Odisha</span>
                 <span className="mx-1">•</span>
                 <span>
                   {new Date().toLocaleDateString("en-IN", {

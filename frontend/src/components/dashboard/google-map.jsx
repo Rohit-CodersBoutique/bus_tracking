@@ -11,8 +11,8 @@ const mockBuses = [
   {
     id: "BUS001",
     route: "Route 15A",
-    lat: 22.7196,
-    lng: 75.8577,
+    lat: 20.8397,
+    lng: 85.0916,
     heading: 45,
     speed: 25,
     occupancy: "Low",
@@ -23,8 +23,8 @@ const mockBuses = [
   {
     id: "BUS002",
     route: "Route 22B",
-    lat: 22.728,
-    lng: 75.8573,
+    lat: 20.8450,
+    lng: 85.0980,
     heading: 180,
     speed: 15,
     occupancy: "Medium",
@@ -35,8 +35,8 @@ const mockBuses = [
   {
     id: "BUS003",
     route: "Route 8C",
-    lat: 22.7156,
-    lng: 75.8648,
+    lat: 20.8300,
+    lng: 85.1000,
     heading: 270,
     speed: 30,
     occupancy: "High",
@@ -65,8 +65,8 @@ export function GoogleMap({ height = "400px", showBusList = true }) {
         return
       }
 
-      // Center on Indore, MP (as mentioned in requirements)
-      const center = { lat: 22.7196, lng: 75.8577 }
+      // Center on Angul, Odisha
+      const center = { lat: 20.8397, lng: 85.0916 }
 
       const mapInstance = new window.google.maps.Map(mapRef.current, {
         zoom: 13,

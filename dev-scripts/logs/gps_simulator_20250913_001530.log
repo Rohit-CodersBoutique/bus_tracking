@@ -1,0 +1,8 @@
+2025-09-13 00:15:30,941 - GPSSimulator - ERROR - Bus 68c460ece4c189739650b047 not found in routes data
+2025-09-13 00:15:30,941 - GPSSimulator - ERROR - Bus 68c460ece4c189739650b048 not found in routes data
+2025-09-13 00:15:30,942 - GPSSimulator - ERROR - Bus 68c460ece4c189739650b049 not found in routes data
+2025-09-13 00:15:30,942 - GPSSimulator - ERROR - Bus 68c460ece4c189739650b04a not found in routes data
+2025-09-13 00:15:30,942 - GPSSimulator - ERROR - Bus 68c460ece4c189739650b04b not found in routes data
+2025-09-13 00:15:30,942 - GPSSimulator - INFO - Initialized 0 buses
+2025-09-13 00:15:30,942 - GPSSimulator - INFO - Starting GPS simulation...
+2025-09-13 00:18:34,570 - GPSSimulator - INFO - Simulation interrupted by user

@@ -9,6 +9,8 @@ import { BusAPI, setupWebSocket, DataUtils } from "../../lib/api"
 
 export function LeafletMap({ height = "400px", showBusList = true, center = [20.8467, 85.1021] }) {
   const mapRef = useRef(null)
+  const inititalizedRef = useRef(false)
+  const isInitializingRef = useRef(false)
   const [map, setMap] = useState(null)
   const [selectedBus, setSelectedBus] = useState(null)
   const [userLocation, setUserLocation] = useState(null)
@@ -23,7 +25,7 @@ export function LeafletMap({ height = "400px", showBusList = true, center = [20.
   useEffect(() => {
     const fetchBuses = async () => {
       try {
-        const response = await BusAPI.getBusesByRoute('all') // Get all buses
+        const response = await BusAPI.getLiveBuses() // Get all active buses with locations
         setBuses(DataUtils.processBusData(response.data))
       } catch (error) {
         console.error('Failed to fetch buses:', error)
@@ -83,60 +85,64 @@ export function LeafletMap({ height = "400px", showBusList = true, center = [20.
     return () => ws?.disconnect()
   }, [])
 
-  const addBusMarker = useCallback((bus) => {
+  const addBusMarker = useCallback(async (bus) => {
     if (!map || !bus.position) return null
 
-    // Determine bus status and color
-    const isDelayed = DataUtils.isDelayed(
-      new Date(Date.now() + 5 * 60000), // Expected time (5 min from now)
-      bus.lastUpdate,
-      3 // 3 minute threshold
-    )
-    
-    const hasAlert = alerts.some(alert => alert.bus_id === bus.id)
-    
-    let color = '#4CAF50' // Green for on-time
-    let emoji = '🚌'
-    
-    if (hasAlert) {
-      color = '#FF5722' // Red for alerts
-      emoji = '⚠️'
-    } else if (isDelayed) {
-      color = '#FF9800' // Orange for delayed
-    } else if (bus.speed < 5) {
-      color = '#2196F3' // Blue for stopped/slow
-    }
+    try {
+      // Get Leaflet instance (should be available by now)
+      const L = (await import('leaflet')).default
 
-    const busIcon = window.L.divIcon({
-      html: `<div style="
-        width: 24px; 
-        height: 24px; 
-        background: ${color}; 
-        border: 2px solid white; 
-        border-radius: 50%; 
-        display: flex; 
-        align-items: center; 
-        justify-content: center;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-        transform: rotate(${bus.heading || 0}deg);
-        font-size: 12px;
-      ">${emoji}</div>`,
-      className: "custom-bus-marker",
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
-    })
+      // Determine bus status and color
+      const isDelayed = DataUtils.isDelayed(
+        new Date(Date.now() + 5 * 60000), // Expected time (5 min from now)
+        bus.lastUpdate,
+        3 // 3 minute threshold
+      )
+      
+      const hasAlert = alerts.some(alert => alert.bus_id === bus.id)
+      
+      let color = '#4CAF50' // Green for on-time
+      let emoji = '🚌'
+      
+      if (hasAlert) {
+        color = '#FF5722' // Red for alerts
+        emoji = '⚠️'
+      } else if (isDelayed) {
+        color = '#FF9800' // Orange for delayed
+      } else if (bus.speed < 5) {
+        color = '#2196F3' // Blue for stopped/slow
+      }
 
-    const marker = window.L.marker(bus.position, { icon: busIcon }).addTo(map)
+      const busIcon = L.divIcon({
+        html: `<div style="
+          width: 24px; 
+          height: 24px; 
+          background: ${color}; 
+          border: 2px solid white; 
+          border-radius: 50%; 
+          display: flex; 
+          align-items: center; 
+          justify-content: center;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+          transform: rotate(${bus.heading || 0}deg);
+          font-size: 12px;
+        ">${emoji}</div>`,
+        className: "custom-bus-marker",
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+      })
 
-    // Enhanced popup with real-time data
-    const eta = bus.distanceToStop && bus.speed > 0 
-      ? DataUtils.calculateETA(bus.distanceToStop, bus.speed)
-      : 'N/A'
+      const marker = L.marker(bus.position, { icon: busIcon }).addTo(map)
 
-    const popupContent = `
-      <div class="p-3 min-w-[220px]">
-        <h3 class="font-semibold text-sm mb-2">Bus ${bus.id}</h3>
-        <div class="space-y-1 text-xs text-gray-600">
+      // Enhanced popup with real-time data
+      const eta = bus.distanceToStop && bus.speed > 0 
+        ? DataUtils.calculateETA(bus.distanceToStop, bus.speed)
+        : 'N/A'
+
+      const popupContent = `
+        <div class="p-3 min-w-[220px]">
+          <h3 class="font-semibold text-sm mb-2">Bus ${bus.id}</h3>
+          <div class="space-y-1 text-xs text-gray-600">
           <p><strong>Route:</strong> ${bus.route || 'Unknown'}</p>
           <p><strong>Next Stop:</strong> ${bus.nextStop || 'Unknown'}</p>
           <p><strong>Speed:</strong> ${bus.speed.toFixed(1)} km/h</p>
@@ -152,13 +158,17 @@ export function LeafletMap({ height = "400px", showBusList = true, center = [20.
       </div>
     `
 
-    marker.bindPopup(popupContent)
+      marker.bindPopup(popupContent)
 
-    marker.on("click", () => {
-      setSelectedBus(bus.id)
-    })
+      marker.on("click", () => {
+        setSelectedBus(bus.id)
+      })
 
-    return marker
+      return marker
+    } catch (error) {
+      console.error('Error creating bus marker:', error)
+      return null
+    }
   }, [map, alerts])
 
   // Update map markers when buses change
@@ -172,27 +182,69 @@ export function LeafletMap({ height = "400px", showBusList = true, center = [20.
     markersRef.current.clear()
 
     // Add updated markers
-    buses.forEach(bus => {
-      const marker = addBusMarker(bus)
-      if (marker) {
-        markersRef.current.set(bus.id, marker)
+    const addAllMarkers = async () => {
+      for (const bus of buses) {
+        const marker = await addBusMarker(bus)
+        if (marker) {
+          markersRef.current.set(bus.id, marker)
+        }
       }
-    })
+    }
+    
+    addAllMarkers()
   }, [buses, map, addBusMarker])
 
   // Initialize Leaflet Map
   useEffect(() => {
-    const initMap = () => {
-      if (!mapRef.current || !window.L) return
+    // Prevent multiple initializations
+    if (inititalizedRef.current || isInitializingRef.current || (mapRef.current && mapRef.current._leaflet_id)) {
+      return
+    }
+
+    let mapInstance = null
+    
+    const initMap = async () => {
+      if (!mapRef.current || inititalizedRef.current || isInitializingRef.current) return
 
       try {
+        // Check if map container is already initialized
+        if (mapRef.current._leaflet_id) {
+          console.warn('Map container already initialized, skipping...')
+          return
+        }
+
+        // Mark as initializing to prevent concurrent initialization
+        isInitializingRef.current = true
+
+        // Dynamically import Leaflet
+        const L = (await import('leaflet')).default
+
+        // Fix default marker icons
+        delete L.Icon.Default.prototype._getIconUrl
+        L.Icon.Default.mergeOptions({
+          iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
+          iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
+          shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+        })
+        
         // Center on Angul, Odisha (as per simulator configuration)
         const mapCenter = center || [20.8467, 85.1021]
 
-        const mapInstance = window.L.map(mapRef.current).setView(mapCenter, 13)
+        // Double-check before creating map instance
+        if (mapRef.current._leaflet_id) {
+          console.warn('Map container was initialized during async operation, aborting...')
+          isInitializingRef.current = false
+          return
+        }
+
+        mapInstance = L.map(mapRef.current).setView(mapCenter, 13)
+
+        // Mark as successfully initialized
+        inititalizedRef.current = true
+        isInitializingRef.current = false
 
         // Add OpenStreetMap tiles
-        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution: "© OpenStreetMap contributors",
           maxZoom: 19,
         }).addTo(mapInstance)
@@ -212,7 +264,7 @@ export function LeafletMap({ height = "400px", showBusList = true, center = [20.
               }
               setUserLocation(userPos)
 
-              const userIcon = window.L.divIcon({
+              const userIcon = L.divIcon({
                 html: `<div style="
                   width: 16px; 
                   height: 16px; 
@@ -226,7 +278,7 @@ export function LeafletMap({ height = "400px", showBusList = true, center = [20.
                 iconAnchor: [11, 11],
               })
 
-              window.L.marker([userPos.lat, userPos.lng], { icon: userIcon })
+              L.marker([userPos.lat, userPos.lng], { icon: userIcon })
                 .addTo(mapInstance)
                 .bindPopup("Your Location")
             },
@@ -236,22 +288,66 @@ export function LeafletMap({ height = "400px", showBusList = true, center = [20.
           )
         }
       } catch (err) {
+        console.error("Map initialization error:", err)
         setError("Failed to initialize map")
         setIsLoading(false)
+        inititalizedRef.current = false
+        isInitializingRef.current = false
       }
     }
 
-    // Wait for Leaflet to load
-    const checkLeaflet = () => {
-      if (window.L) {
-        initMap()
-      } else {
-        setTimeout(checkLeaflet, 100)
+    initMap()
+
+    // Cleanup function
+    return () => {
+      if (mapInstance) {
+        try {
+          // Clear all markers
+          markersRef.current.forEach(marker => {
+            mapInstance.removeLayer(marker)
+          })
+          markersRef.current.clear()
+          
+          // Remove map instance
+          mapInstance.remove()
+          mapInstance = null
+        } catch (e) {
+          console.warn('Map cleanup error:', e)
+        }
+      }
+      if (map && map !== mapInstance) {
+        try {
+          // Clear all markers
+          markersRef.current.forEach(marker => {
+            map.removeLayer(marker)
+          })
+          markersRef.current.clear()
+          
+          // Remove map instance
+          map.remove()
+          setMap(null)
+        } catch (e) {
+          console.warn('Map cleanup error:', e)
+        }
+      }
+      inititalizedRef.current = false
+      isInitializingRef.current = false
+    }
+  }, [center])
+
+  // Separate cleanup effect for when component unmounts
+  useEffect(() => {
+    return () => {
+      if (map) {
+        try {
+          map.remove()
+          inititalizedRef.current = false
+        } catch (e) {
+          console.warn('Map unmount cleanup error:', e)
+        }
       }
     }
-
-    checkLeaflet()
-  }, [])
+  }, [map])
 
   const centerOnBus = (busId) => {
     const bus = buses.find((b) => b.id === busId)
@@ -373,7 +469,7 @@ export function LeafletMap({ height = "400px", showBusList = true, center = [20.
             ) : (
               buses.map((bus) => {
                 const hasAlert = alerts.some(alert => alert.bus_id === bus.id)
-                const eta = bus.distanceToStop && bus.speed > 0 
+                const eta = bus.distanceToStop && bus.speed && bus.speed > 0 
                   ? `${DataUtils.calculateETA(bus.distanceToStop, bus.speed)} min`
                   : 'N/A'
                 
@@ -414,7 +510,7 @@ export function LeafletMap({ height = "400px", showBusList = true, center = [20.
                       </div>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Navigation className="w-3 h-3" />
-                        <span>{bus.speed.toFixed(0)} km/h</span>
+                        <span>{(bus.speed || 0).toFixed(0)} km/h</span>
                       </div>
                       {bus.lastUpdate && (
                         <div className="text-xs text-muted-foreground">

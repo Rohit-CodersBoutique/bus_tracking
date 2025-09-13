@@ -46,6 +46,40 @@ exports.createAlert = async (req, res) => {
 
     await emergency.save();
 
+    // Emit real-time alert to admin dashboard
+    try {
+      const io = req.io || (req.app && req.app.get && req.app.get('io'));
+      if (io && typeof io.emit === 'function') {
+        const alertData = {
+          id: emergency._id,
+          type: emergency.type,
+          priority: "high", // All SOS alerts are high priority
+          status: "active",
+          timestamp: emergency.createdAt,
+          busId: emergency.busId,
+          route: emergency.metadata?.route || "Unknown Route",
+          location: typeof emergency.location === 'string' ? emergency.location : 
+                   `Lat: ${emergency.location.lat}, Lng: ${emergency.location.lng}`,
+          coordinates: emergency.location,
+          passengerPhone: emergency.userPhone,
+          passengerName: emergency.metadata?.passengerName || "Unknown Passenger",
+          description: emergency.message || "Emergency SOS activated - Passenger requires immediate assistance",
+          responseTime: "Pending",
+          assignedOfficer: "Auto-assigning...",
+          ticketId: emergency.metadata?.ticketId || null,
+          userId: emergency.userId
+        };
+        
+        // Emit to admin emergency center
+        io.emit('emergency-alert', alertData);
+        console.log('Emitted emergency alert to admin dashboard:', alertData.id);
+      } else {
+        console.warn('No io instance available to emit emergency alert');
+      }
+    } catch (e) {
+      console.warn('Failed to emit emergency alert:', e && e.message ? e.message : e);
+    }
+
     // OPTIONAL: notify via existing safetyService or mapboxClient logic
     // e.g. safetyService.notifyNearestResponder(emergency)
 

@@ -83,3 +83,55 @@ exports.getETAForBus = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+
+/**
+ * Get all active buses
+ */
+exports.getActiveBuses = async (req, res) => {
+  try {
+    const buses = await Bus.find({ active: true }).populate("route");
+    res.json(buses);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+/**
+ * Get buses with live locations
+ */
+exports.getLiveBuses = async (req, res) => {
+  try {
+    const buses = await Bus.find({ active: true }).populate("route");
+    const busesWithLocation = await Promise.all(
+      buses.map(async (bus) => {
+        const location = await BusLocation.findOne({ bus: bus._id }).sort({ timestamp: -1 });
+        return {
+          ...bus.toObject(),
+          location: location ? { lat: location.lat, lon: location.lon, timestamp: location.timestamp } : null
+        };
+      })
+    );
+    res.json(busesWithLocation);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+/**
+ * Get specific bus details
+ */
+exports.getBusDetails = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const bus = await Bus.findById(id).populate("route");
+    if (!bus) return res.status(404).json({ message: "Bus not found" });
+    
+    const location = await BusLocation.findOne({ bus: id }).sort({ timestamp: -1 });
+    res.json({
+      ...bus.toObject(),
+      location: location ? { lat: location.lat, lon: location.lon, timestamp: location.timestamp } : null
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};

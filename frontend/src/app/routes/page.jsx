@@ -1,58 +1,49 @@
+"use client"
+
+import { PageLayout } from "../../components/layout/page-layout"
 import { Card } from "../../components/ui/card"
 import { Button } from "../../components/ui/button"
-import { ArrowLeft, MapPin, Clock, Users } from "lucide-react"
+import { useRoutes } from "../../hooks/useRoutes"
+import { MapPin, Clock, Users, RefreshCw } from "lucide-react"
 import Link from "next/link"
 
 export default function RoutesPage() {
-  const routes = [
-    {
-      id: "R1",
-      name: "City Center - Airport",
-      stops: ["City Center", "Mall Road", "University", "Tech Park", "Airport"],
-      duration: "45 min",
-      frequency: "Every 15 min",
-      fare: "₹25",
-      activeBuses: 4,
-    },
-    {
-      id: "R2",
-      name: "Railway Station - IT Hub",
-      stops: ["Railway Station", "Bus Stand", "Hospital", "IT Hub"],
-      duration: "30 min",
-      frequency: "Every 10 min",
-      fare: "₹20",
-      activeBuses: 6,
-    },
-    {
-      id: "R3",
-      name: "Old City - New Town",
-      stops: ["Old City", "Market Square", "Stadium", "New Town"],
-      duration: "35 min",
-      frequency: "Every 20 min",
-      fare: "₹18",
-      activeBuses: 3,
-    },
-  ]
+  const { routes, loading, error, refreshRoutes } = useRoutes()
 
-  return (
-    <div className="min-h-screen bg-background">
-      <header className="bg-card border-b border-border/50 sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard">
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="w-4 h-4" />
-              </Button>
-            </Link>
-            <div>
-              <h1 className="text-xl font-bold">Bus Routes</h1>
-              <p className="text-sm text-muted-foreground">Find the best routes for your journey</p>
-            </div>
+  if (loading) {
+    return (
+      <PageLayout>
+        <div className="container mx-auto px-4 py-6">
+          <div className="animate-pulse space-y-4">
+            <div className="h-32 bg-gray-200 rounded-lg"></div>
+            <div className="h-32 bg-gray-200 rounded-lg"></div>
+            <div className="h-32 bg-gray-200 rounded-lg"></div>
           </div>
         </div>
-      </header>
+      </PageLayout>
+    )
+  }
 
-      <main className="container mx-auto px-4 py-6">
+  return (
+    <PageLayout>
+      <div className="container mx-auto px-4 py-6">
+        {error && (
+          <Card className="mb-4 bg-red-50 border-red-200 p-4">
+            <div className="flex items-center justify-between">
+              <p className="text-red-700">{error}</p>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={refreshRoutes}
+                className="border-red-300 text-red-700"
+              >
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Retry
+              </Button>
+            </div>
+          </Card>
+        )}
+        
         <div className="space-y-4">
           {routes.map((route) => (
             <Card key={route.id} className="p-6">
@@ -62,7 +53,7 @@ export default function RoutesPage() {
                   <p className="text-sm text-muted-foreground">Route {route.id}</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold text-primary">{route.fare}</p>
+                  <p className="font-semibold text-primary">₹{route.fare || 0}</p>
                   <p className="text-xs text-muted-foreground">per person</p>
                 </div>
               </div>
@@ -71,24 +62,24 @@ export default function RoutesPage() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm">
                     <MapPin className="w-4 h-4 text-muted-foreground" />
-                    <span>{route.stops.length} stops</span>
+                    <span>{(route.stops || []).length} stops</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <Clock className="w-4 h-4 text-muted-foreground" />
                     <span>
-                      {route.duration} • {route.frequency}
+                      {route.duration || 'N/A'} • {route.frequency || 'N/A'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <Users className="w-4 h-4 text-muted-foreground" />
-                    <span>{route.activeBuses} buses active</span>
+                    <span>{route.activeBuses || 0} buses active</span>
                   </div>
                 </div>
 
                 <div>
                   <p className="text-sm font-medium mb-2">Route Stops:</p>
                   <div className="flex flex-wrap gap-1">
-                    {route.stops.map((stop, index) => (
+                    {(route.stops || []).map((stop, index) => (
                       <span key={stop} className="text-xs bg-muted px-2 py-1 rounded-full">
                         {stop}
                       </span>
@@ -110,7 +101,7 @@ export default function RoutesPage() {
             </Card>
           ))}
         </div>
-      </main>
-    </div>
+      </div>
+    </PageLayout>
   )
 }
