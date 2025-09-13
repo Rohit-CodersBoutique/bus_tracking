@@ -1,9 +1,14 @@
-// services/etaServices.js
+// FILE: services/etaServices.js
 const axios = require('axios');
 
-const AI_BASE_URL = process.env.AI_BASE_URL || 'http://127.0.0.1:5000';
+const AI_BASE_URL = process.env.AI_BASE_URL || 'http://127.0.0.1:5002';
 const AI_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS || 4000);
 
+/**
+ * Compute ETA using external AI microservice.
+ * pickupLngLat and dropLngLat are [lng, lat] arrays.
+ * Returns { eta_minutes, predicted_delay_minutes } or throws.
+ */
 async function computeETAUsingAI(pickupLngLat, dropLngLat, passengerCount = 1, when = new Date()) {
   const payload = {
     pickup_datetime: when.toISOString().slice(0, 19).replace('T', ' '),
@@ -18,7 +23,7 @@ async function computeETAUsingAI(pickupLngLat, dropLngLat, passengerCount = 1, w
     timeout: AI_TIMEOUT_MS,
     headers: { 'Content-Type': 'application/json' }
   });
-  return res.data; // { eta_minutes, predicted_delay_minutes }
+  return res.data; // expected shape: { eta_minutes, predicted_delay_minutes }
 }
 
 module.exports = { computeETAUsingAI };
