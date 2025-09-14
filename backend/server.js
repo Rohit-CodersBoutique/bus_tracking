@@ -20,6 +20,7 @@ const bookingRoutes = require('./routes/bookingRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const aiRoutes = require('./routes/aiRoutes');
 const sosRoutes = require('./routes/sosRoutes');
+const emergencyRoutes = require('./routes/emergencyRoutes');
 const routeRoutes = require('./routes/routeRoutes');
 const stopRoutes = require('./routes/stopRoutes');
 
@@ -62,6 +63,7 @@ app.use('/api/booking', bookingRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/sos', sosRoutes);
+app.use('/api/emergency', emergencyRoutes);
 app.use('/api/route', routeRoutes);
 app.use('/api/routes', routeRoutes);
 app.use('/api/stop', stopRoutes);

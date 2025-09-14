@@ -115,3 +115,21 @@ exports.getHistory = async (req, res) => {
     return res.status(500).json({ success: false, error: "Server error" });
   }
 };
+
+exports.getContacts = async (req, res) => {
+  try {
+    const contacts = [
+      { name: "Police", number: "100", type: "emergency" },
+      { name: "Ambulance", number: "108", type: "medical" },
+      { name: "Fire Department", number: "101", type: "fire" },
+      { name: "Women Helpline", number: "1091", type: "women" },
+      { name: "Transport Authority", number: "+91-731-2345678", type: "transport" },
+      { name: "Tourist Helpline", number: "1363", type: "tourist" }
+    ];
+    
+    return res.json({ success: true, contacts });
+  } catch (err) {
+    console.error("sosController.getContacts error", err);
+    return res.status(500).json({ success: false, error: "Server error" });
+  }
+};

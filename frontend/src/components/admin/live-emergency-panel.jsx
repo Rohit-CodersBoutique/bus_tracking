@@ -18,7 +18,13 @@ import {
   Shield,
   Zap,
   Eye,
-  MessageSquare
+  MessageSquare,
+  Car,
+  Play,
+  Pause,
+  Volume2,
+  FileText,
+  Mic
 } from "lucide-react"
 
 export function LiveEmergencyPanel() {
@@ -32,7 +38,9 @@ export function LiveEmergencyPanel() {
   } = useEmergency()
   
   const [selectedAlert, setSelectedAlert] = useState(null)
+  const [playingAudioId, setPlayingAudioId] = useState(null)
   const alertsEndRef = useRef(null)
+  const audioRef = useRef(null)
 
   // Auto-scroll to bottom when new alerts arrive
   useEffect(() => {
@@ -67,18 +75,57 @@ export function LiveEmergencyPanel() {
     }
   }
 
-  const getTypeIcon = (type) => {
-    switch (type) {
-      case "SOS Alert":
-        return <AlertTriangle className="w-4 h-4" />
+  const getTypeIcon = (type, category) => {
+    // Use category if available, fallback to type
+    const iconType = category || type
+    
+    switch (iconType) {
+      case "medical":
       case "Medical Emergency":
         return <Heart className="w-4 h-4" />
+      case "crime":
       case "Security Alert":
         return <Shield className="w-4 h-4" />
+      case "accident":
       case "Vehicle Breakdown":
-        return <Zap className="w-4 h-4" />
+        return <Car className="w-4 h-4" />
+      case "incident":
+      case "SOS Alert":
       default:
         return <AlertTriangle className="w-4 h-4" />
+    }
+  }
+
+  const getCategoryColor = (category, priority = "medium") => {
+    switch (category) {
+      case "medical":
+        return "bg-red-500 text-white animate-pulse"
+      case "crime":
+        return "bg-purple-500 text-white"
+      case "accident":
+        return "bg-blue-500 text-white"
+      case "incident":
+      default:
+        return getPriorityColor(priority)
+    }
+  }
+
+  const getCategoryLabel = (category, type) => {
+    switch (category) {
+      case "medical":
+        return "Medical"
+      case "crime":
+        return "Crime"
+      case "accident":
+        return "Accident"
+      case "incident":
+        return "Incident"
+      default:
+        // Fallback to type-based labels
+        if (type === "SOS Alert") return "SOS"
+        if (type === "Medical Emergency") return "Medical"
+        if (type === "Security Alert") return "Security"
+        return "Alert"
     }
   }
 
@@ -108,6 +155,52 @@ export function LiveEmergencyPanel() {
     if (officerName) {
       assignOfficer(alertId, officerName)
     }
+  }
+
+  const playAudio = async (alertId, audioFileName) => {
+    if (playingAudioId === alertId) {
+      // Stop current audio
+      if (audioRef.current) {
+        audioRef.current.pause()
+        audioRef.current.currentTime = 0
+      }
+      setPlayingAudioId(null)
+      return
+    }
+
+    try {
+      setPlayingAudioId(alertId)
+      
+      if (audioRef.current) {
+        audioRef.current.pause()
+      }
+      
+      // Create new audio element
+      const audio = new Audio(`http://localhost:5002/api/emergency/audio/${audioFileName}`)
+      audioRef.current = audio
+      
+      audio.onended = () => {
+        setPlayingAudioId(null)
+      }
+      
+      audio.onerror = () => {
+        setPlayingAudioId(null)
+        alert('Error playing audio recording')
+      }
+      
+      await audio.play()
+    } catch (error) {
+      console.error('Error playing audio:', error)
+      setPlayingAudioId(null)
+      alert('Unable to play audio recording')
+    }
+  }
+
+  const formatDuration = (seconds) => {
+    if (!seconds) return "0:00"
+    const mins = Math.floor(seconds / 60)
+    const secs = seconds % 60
+    return `${mins}:${secs.toString().padStart(2, '0')}`
   }
 
   return (
@@ -169,12 +262,10 @@ export function LiveEmergencyPanel() {
                 {/* Alert Header */}
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-1 min-w-0">
-                    <Badge className={`${getPriorityColor(alert.priority)} text-xs px-1 py-0.5`}>
-                      {getTypeIcon(alert.type)}
+                    <Badge className={`${getCategoryColor(alert.category, alert.priority)} text-xs px-1 py-0.5`}>
+                      {getTypeIcon(alert.type, alert.category)}
                       <span className="ml-1 text-xs font-medium truncate">
-                        {alert.type === "SOS Alert" ? "SOS" : 
-                         alert.type === "Medical Emergency" ? "Medical" :
-                         alert.type === "Security Alert" ? "Security" : "Alert"}
+                        {getCategoryLabel(alert.category, alert.type)}
                       </span>
                     </Badge>
                     {alert.isNew && (
@@ -206,10 +297,52 @@ export function LiveEmergencyPanel() {
                   </div>
 
                   <p className="text-xs text-gray-700 leading-relaxed overflow-hidden">
-                    {alert.description.length > 80 ? 
+                    {alert.description?.length > 80 ? 
                      `${alert.description.substring(0, 80)}...` : 
-                     alert.description}
+                     (alert.description || "No additional details provided")}
                   </p>
+
+                  {/* Show custom message if available */}
+                  {alert.message && (
+                    <div className="flex items-start gap-1 text-xs bg-gray-50 p-2 rounded">
+                      <FileText className="w-3 h-3 text-gray-400 flex-shrink-0 mt-0.5" />
+                      <span className="text-gray-700 leading-relaxed">
+                        {alert.message.length > 100 ? 
+                         `${alert.message.substring(0, 100)}...` : 
+                         alert.message}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Audio Recording */}
+                  {alert.hasAudio && alert.audioFileName && (
+                    <div className="flex items-center gap-2 text-xs bg-blue-50 p-2 rounded">
+                      <Mic className="w-3 h-3 text-blue-600 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <span className="text-blue-700 font-medium">Voice Recording</span>
+                        {alert.recordingDuration && (
+                          <span className="text-blue-600 ml-1">
+                            ({formatDuration(alert.recordingDuration)})
+                          </span>
+                        )}
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          playAudio(alert.id, alert.audioFileName)
+                        }}
+                        className="h-6 px-2 text-xs"
+                      >
+                        {playingAudioId === alert.id ? (
+                          <><Pause className="w-3 h-3 mr-1" />Stop</>
+                        ) : (
+                          <><Play className="w-3 h-3 mr-1" />Play</>
+                        )}
+                      </Button>
+                    </div>
+                  )}
 
                   <div className="flex items-center gap-1 text-xs text-gray-500">
                     <Clock className="w-3 h-3 flex-shrink-0" />

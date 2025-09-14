@@ -45,6 +45,8 @@ export default function NotificationsPage() {
         return <AlertTriangle className="w-5 h-5 text-destructive" />
       case "info":
         return <Info className="w-5 h-5 text-primary" />
+      case "success":
+        return <Bell className="w-5 h-5 text-primary" />
       default:
         return <Bell className="w-5 h-5 text-muted-foreground" />
     }
@@ -56,13 +58,16 @@ export default function NotificationsPage() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center gap-4">
             <Link href="/dashboard">
-              <Button variant="ghost" size="sm">
+              <Button variant="ghost" size="sm" className="hover:bg-primary/10 hover:text-primary">
                 <ArrowLeft className="w-4 h-4" />
               </Button>
             </Link>
-            <div>
-              <h1 className="text-xl font-bold">Notifications</h1>
-              <p className="text-sm text-muted-foreground">Stay updated with service alerts</p>
+            <div className="flex items-center gap-2">
+              <Bell className="w-6 h-6 text-primary" />
+              <div>
+                <h1 className="text-xl font-bold text-foreground">Notifications</h1>
+                <p className="text-sm text-muted-foreground">Stay updated with service alerts</p>
+              </div>
             </div>
           </div>
         </div>

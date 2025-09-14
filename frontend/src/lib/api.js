@@ -4,7 +4,7 @@ import axios from "axios";
 import io from "socket.io-client";
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api",
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5002/api",
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",
@@ -38,8 +38,7 @@ api.interceptors.response.use(
 export const AuthAPI = {
   register: (data) => api.post("/auth/register", data),
   login: (data) => api.post("/auth/login", data),
-  verifyPhone: (data) => api.post("/auth/verify-phone", data),
-  getProfile: () => api.get("/auth/profile"),
+  getProfile: () => api.get("/auth/me"),
   updateProfile: (data) => api.put("/auth/profile", data),
 };
 
@@ -78,9 +77,9 @@ export const BookingAPI = {
 };
 
 export const PaymentAPI = {
-  initiate: (data) => api.post("/payment/initiate", data),
-  verify: (data) => api.post("/payment/verify", data),
-  getHistory: (userId) => api.get(`/payment/history/${userId}`),
+  book: (data) => api.post("/payment/book", data),
+  confirm: (data) => api.post("/payment/confirm", data),
+  webhook: (data) => api.post("/payment/webhook", data),
 };
 
 export const RouteAPI = {
@@ -101,9 +100,12 @@ export const RouteAPI = {
 export const EmergencyAPI = {
   createSOS: (data) => api.post("/sos/alert", data),
   getSOSHistory: () => api.get("/sos/history"),
-  reportIncident: (data) => api.post("/report/incident", data),
-  getIncident: (id) => api.get(`/report/${id}`),
+  reportIncident: (data) => api.post("/reports", data),
+  getIncident: (id) => api.get(`/reports/${id}`),
   getEmergencyContacts: () => api.get("/sos/contacts"),
+  // New emergency endpoints
+  getEmergencyList: () => api.get("/emergency/list"),
+  updateEmergencyStatus: (id, data) => api.put(`/emergency/${id}/status`, data),
 };
 
 // AI Service Integration
@@ -136,11 +138,11 @@ export const AIAPI = {
 
 // WebSocket Setup with enhanced event handling
 export const setupWebSocket = (callbacks = {}) => {
-  const socket = io(process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:3000", {
+  const socket = io(process.env.NEXT_PUBLIC_WS_URL || "http://localhost:5001", {
     auth: {
       token: localStorage.getItem("token"),
     },
-    transports: ['websocket'],
+    transports: ['websocket', 'polling'], // Allow fallback to polling
   });
 
   socket.on("connect", () => {

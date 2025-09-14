@@ -90,12 +90,12 @@ export default function RoutesPage() {
 
               <div className="flex gap-2">
                 <Link href={`/track?route=${route.id}`} className="flex-1">
-                  <Button variant="outline" className="w-full bg-transparent">
+                  <Button variant="outline" className="w-full bg-transparent border-primary text-primary hover:bg-primary hover:text-primary-foreground">
                     Track Buses
                   </Button>
                 </Link>
                 <Link href={`/book?route=${route.id}`} className="flex-1">
-                  <Button className="w-full">Book Ticket</Button>
+                  <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">Book Ticket</Button>
                 </Link>
               </div>
             </Card>

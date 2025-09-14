@@ -1,7 +1,7 @@
 // controllers/busController.js
 const Bus = require("../models/Bus");
 const BusLocation = require("../models/BusLocation");
-const { getETA } = require("../services/etaService");
+const { getETA } = require("../services/etaServices");
 const { getCrowd } = require("../services/crowdService");
 const { haversine, estimateETA } = require("../utils/geoUtils");
 

@@ -54,7 +54,7 @@ export default function AuthPage() {
     setError("")
     
     try {
-      const response = await AuthAPI.verifyPhone({
+      const response = await AuthAPI.login({
         phone: `+91${phoneNumber}`,
         otp: otp
       })

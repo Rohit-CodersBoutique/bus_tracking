@@ -6,6 +6,7 @@ import { Badge } from "../ui/badge"
 import { Button } from "../ui/button"
 import FullScreenMapModal from "./full-screen-map-modal"
 import { useResponsive } from "../../hooks/useResponsive"
+import { BusAPI } from "../../lib/api"
 import { 
   Bus, 
   Clock, 
@@ -23,33 +24,67 @@ export function DashboardContent() {
   const [currentTime, setCurrentTime] = useState(new Date())
   const [isMapModalOpen, setIsMapModalOpen] = useState(false)
   const { isMobile } = useResponsive()
-  const [nearbyBuses, setNearbyBuses] = useState([
-    {
-      id: "BUS001",
-      route: "Angul - Bhubaneswar",
-      eta: 5,
-      occupancy: 65,
-      status: "on-time"
-    },
-    {
-      id: "BUS002", 
-      route: "City Center Loop",
-      eta: 12,
-      occupancy: 40,
-      status: "delayed"
-    },
-    {
-      id: "BUS003",
-      route: "University - Mall",
-      eta: 8,
-      occupancy: 85,
-      status: "on-time"
-    }
-  ])
+  const [nearbyBuses, setNearbyBuses] = useState([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000)
     return () => clearInterval(timer)
+  }, [])
+
+  // Load buses from API
+  useEffect(() => {
+    const loadBuses = async () => {
+      try {
+        const response = await BusAPI.getActive()
+        const buses = response.data || []
+        
+        // Transform API data to match component needs
+        const transformedBuses = buses.slice(0, 3).map((bus, index) => ({
+          id: bus.vehicleNo || `BUS00${index + 1}`,
+          route: bus.route?.name || `Route ${index + 1}`,
+          eta: Math.floor(Math.random() * 15) + 3, // Mock ETA for now
+          occupancy: Math.floor(Math.random() * 100),
+          status: Math.random() > 0.3 ? "on-time" : "delayed"
+        }))
+        
+        setNearbyBuses(transformedBuses)
+      } catch (error) {
+        console.error("Failed to load buses:", error)
+        // Fallback to mock data if API fails
+        setNearbyBuses([
+          {
+            id: "BUS001",
+            route: "Angul - Bhubaneswar", 
+            eta: 5,
+            occupancy: 65,
+            status: "on-time"
+          },
+          {
+            id: "BUS002",
+            route: "City Center Loop",
+            eta: 12,
+            occupancy: 40,
+            status: "delayed"
+          },
+          {
+            id: "BUS003",
+            route: "University - Mall",
+            eta: 8,
+            occupancy: 85,
+            status: "on-time"
+          }
+        ])
+      } finally {
+        setLoading(false)
+      }
+    }
+    
+    loadBuses()
+    
+    // Refresh every 30 seconds
+    const interval = setInterval(loadBuses, 30000)
+    return () => clearInterval(interval)
   }, [])
 
   return (
@@ -66,14 +101,14 @@ export function DashboardContent() {
             </p>
           </div>
           <div className="eta-highlight lg:text-right">
-            <div className="data-value text-xl lg:text-2xl">
+            <div className="font-bold text-primary text-xl lg:text-2xl">
               {currentTime.toLocaleTimeString('en-IN', { 
                 hour: '2-digit', 
                 minute: '2-digit',
                 hour12: true 
               })}
             </div>
-            <div className="data-label text-xs lg:text-sm">
+            <div className="text-muted-foreground font-medium text-xs lg:text-sm">
               Current Time
             </div>
           </div>
@@ -82,26 +117,26 @@ export function DashboardContent() {
 
       {/* Quick Action Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6 lg:mb-8">
-        <Card className="data-card p-4 lg:p-6 hover:shadow-lg transition-all cursor-pointer btn-primary">
+        <Card className="data-card p-4 lg:p-6 hover:shadow-lg transition-all cursor-pointer bg-primary text-primary-foreground border-primary">
           <div className="flex items-center gap-3 lg:gap-4">
             <div className="w-10 h-10 lg:w-12 lg:h-12 bg-primary-foreground/20 rounded-full flex items-center justify-center">
               <Bus className="w-5 h-5 lg:w-6 lg:h-6 text-primary-foreground" />
             </div>
             <div>
-              <div className="data-value text-primary-foreground text-sm lg:text-base">Track</div>
-              <div className="data-label text-primary-foreground/80">Live Buses</div>
+              <div className="font-semibold text-primary-foreground text-sm lg:text-base">Track</div>
+              <div className="text-primary-foreground/80 text-xs lg:text-sm">Live Buses</div>
             </div>
           </div>
         </Card>
 
-        <Card className="data-card p-4 lg:p-6 hover:shadow-lg transition-all cursor-pointer btn-primary">
+        <Card className="data-card p-4 lg:p-6 hover:shadow-lg transition-all cursor-pointer bg-primary text-primary-foreground border-primary">
           <div className="flex items-center gap-3 lg:gap-4">
             <div className="w-10 h-10 lg:w-12 lg:h-12 bg-primary-foreground/20 rounded-full flex items-center justify-center">
               <Ticket className="w-5 h-5 lg:w-6 lg:h-6 text-primary-foreground" />
             </div>
             <div>
-              <div className="data-value text-primary-foreground text-sm lg:text-base">Book</div>
-              <div className="data-label text-primary-foreground/80">Quick Ticket</div>
+              <div className="font-semibold text-primary-foreground text-sm lg:text-base">Book</div>
+              <div className="text-primary-foreground/80 text-xs lg:text-sm">Quick Ticket</div>
             </div>
           </div>
         </Card>
@@ -112,8 +147,8 @@ export function DashboardContent() {
               <MapPin className="w-5 h-5 lg:w-6 lg:h-6 text-accent-foreground" />
             </div>
             <div>
-              <div className="data-value">5</div>
-              <div className="data-label">Nearby Routes</div>
+              <div className="font-semibold text-foreground text-sm lg:text-base">5</div>
+              <div className="text-muted-foreground text-xs lg:text-sm">Nearby Routes</div>
             </div>
           </div>
         </Card>
@@ -124,8 +159,8 @@ export function DashboardContent() {
               <TrendingUp className="w-5 h-5 lg:w-6 lg:h-6 text-muted-foreground" />
             </div>
             <div>
-              <div className="data-value">₹245</div>
-              <div className="data-label">This Month</div>
+              <div className="font-semibold text-foreground text-sm lg:text-base">₹245</div>
+              <div className="text-muted-foreground text-xs lg:text-sm">This Month</div>
             </div>
           </div>
         </Card>
@@ -167,36 +202,46 @@ export function DashboardContent() {
           </div>
           
           <div className="space-y-4">
-            {nearbyBuses.map((bus) => (
-              <div key={bus.id} className="flex items-center justify-between p-4 rounded-lg border border-border hover:border-primary/50 transition-colors">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-                    <Bus className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-foreground">{bus.route}</h3>
-                    <p className="text-sm text-muted-foreground">Bus {bus.id}</p>
-                  </div>
-                </div>
-                
-                <div className="text-right">
-                  <div className="eta-highlight mb-2">
-                    {bus.eta} min
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 text-muted-foreground" />
-                    <span className={`text-sm ${bus.occupancy > 80 ? 'text-destructive' : bus.occupancy > 60 ? 'text-amber-600' : 'text-green-600'}`}>
-                      {bus.occupancy}%
-                    </span>
-                    {bus.status === 'on-time' ? (
-                      <CheckCircle className="w-4 h-4 text-green-600" />
-                    ) : (
-                      <AlertCircle className="w-4 h-4 text-amber-600" />
-                    )}
-                  </div>
-                </div>
+            {loading ? (
+              <div className="flex items-center justify-center p-8">
+                <div className="text-muted-foreground">Loading buses...</div>
               </div>
-            ))}
+            ) : nearbyBuses.length === 0 ? (
+              <div className="flex items-center justify-center p-8">
+                <div className="text-muted-foreground">No buses found nearby</div>
+              </div>
+            ) : (
+              nearbyBuses.map((bus) => (
+                <div key={bus.id} className="flex items-center justify-between p-4 rounded-lg border border-border hover:border-primary/50 transition-colors">
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                      <Bus className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="font-medium text-foreground">{bus.route}</h3>
+                      <p className="text-sm text-muted-foreground">Bus {bus.id}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="text-right">
+                    <div className="eta-highlight mb-2">
+                      {bus.eta} min
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Users className="w-4 h-4 text-muted-foreground" />
+                      <span className={`text-sm ${bus.occupancy > 80 ? 'text-destructive' : bus.occupancy > 60 ? 'text-amber-600' : 'text-green-600'}`}>
+                        {bus.occupancy}%
+                      </span>
+                      {bus.status === 'on-time' ? (
+                        <CheckCircle className="w-4 h-4 text-green-600" />
+                      ) : (
+                        <AlertCircle className="w-4 h-4 text-amber-600" />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </Card>
 

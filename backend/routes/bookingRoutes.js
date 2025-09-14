@@ -46,6 +46,20 @@ router.post(
 );
 
 /**
+ * GET /api/bookings/user/:userId
+ * Get all bookings for a specific user
+ */
+router.get(
+  '/user/:userId',
+  (req, res, next) => {
+    const userId = req.params.userId;
+    if (!userId || typeof userId !== 'string') return res.status(400).json({ errors: [{ field: 'userId', message: 'User ID required' }] });
+    next();
+  },
+  bookingController.getUserBookings
+);
+
+/**
  * GET /api/bookings/:id
  */
 router.get(

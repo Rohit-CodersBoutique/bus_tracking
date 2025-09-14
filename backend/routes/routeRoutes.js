@@ -8,6 +8,9 @@ const router = Router();
 router.get('/', routeController.list);
 router.get('/:id', routeController.getById);
 
+// Get stops for a specific route
+router.get('/:id/stops', routeController.getRouteStops);
+
 // Admin create (for ops dashboard tools) - simplified without role check for now
 router.post('/',
   auth,

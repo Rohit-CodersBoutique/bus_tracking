@@ -1,229 +1,77 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "leaflet/dist/leaflet.css";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Minimal aesthetic for edgy, data-driven look */
-  --background: #FAFAFA; /* Cool White */
-  --foreground: #263238; /* Deep Charcoal */
-  --card: #FAFAFA; /* Cool White for cards */
-  --card-foreground: #263238;
-  --popover: #FFFFFF;
-  --popover-foreground: #263238;
-  --primary: #009688; /* Primary Teal */
-  --primary-foreground: #FFFFFF; /* White text on teal */
-  --secondary: #263238; /* Deep Charcoal secondary */
-  --secondary-foreground: #FAFAFA;
-  --muted: #F5F5F5; /* Slightly darker cool white */
-  --muted-foreground: #757575; /* Medium gray */
-  --accent: #FFEB3B; /* Bright Yellow accent */
-  --accent-foreground: #263238; /* Dark text on yellow */
-  --destructive: #D32F2F; /* Emergency Red */
-  --destructive-foreground: #FFFFFF;
-  --border: #E0E0E0; /* Light border */
-  --input: #FFFFFF; /* White input background */
-  --ring: #009688; /* Teal focus ring */
-  --chart-1: #009688; /* Primary Teal */
-  --chart-2: #FFEB3B; /* Bright Yellow */
-  --chart-3: #263238; /* Deep Charcoal */
-  --chart-4: #D32F2F; /* Emergency Red */
-  --chart-5: #757575; /* Medium Gray */
+  --background: #ffffff;
+  --foreground: #4b5563;
+  --card: #f9fafb;
+  --card-foreground: #4b5563;
+  --popover: #ffffff;
+  --popover-foreground: #4b5563;
+  --primary: #16a34a; /* New primary green */
+  --primary-foreground: #ffffff;
+  --secondary: #4b5563; /* New secondary dark gray */
+  --secondary-foreground: #ffffff;
+  --muted: #f9fafb;
+  --muted-foreground: #6b7280;
+  --accent: #22c55e; /* New accent green */
+  --accent-foreground: #4b5563;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e5e7eb;
+  --input: #ffffff;
+  --ring: rgba(22, 163, 74, 0.5); /* New ring green */
+  --chart-1: #16a34a;
+  --chart-2: #22c55e;
+  --chart-3: #4b5563;
+  --chart-4: #6b7280;
+  --chart-5: #f9fafb;
   --radius: 0.5rem;
-  --sidebar: #FAFAFA;
-  --sidebar-foreground: #263238;
-  --sidebar-primary: #009688;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #FFEB3B;
-  --sidebar-accent-foreground: #263238;
-  --sidebar-border: #E0E0E0;
-  --sidebar-ring: #009688;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #4b5563;
+  --sidebar-primary: #16a34a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #22c55e;
+  --sidebar-accent-foreground: #4b5563;
+  --sidebar-border: #e5e7eb;
+  --sidebar-ring: rgba(22, 163, 74, 0.5);
 }
 
 .dark {
-  /* Dark mode with edgy, data-driven aesthetic */
-  --background: #1A1A1A; /* Very dark charcoal */
-  --foreground: #FAFAFA; /* Cool White text */
-  --card: #212121; /* Dark card background */
-  --card-foreground: #FAFAFA;
-  --popover: #212121;
-  --popover-foreground: #FAFAFA;
-  --primary: #00BCD4; /* Brighter teal for dark mode */
-  --primary-foreground: #000000;
-  --secondary: #37474F; /* Lighter charcoal for secondary */
-  --secondary-foreground: #FAFAFA;
-  --muted: #2C2C2C;
-  --muted-foreground: #B0BEC5;
-  --accent: #FFF176; /* Softer yellow for dark mode */
-  --accent-foreground: #000000;
-  --destructive: #F44336; /* Brighter red for dark mode */
-  --destructive-foreground: #FFFFFF;
-  --border: #424242;
-  --input: #2C2C2C;
-  --ring: #00BCD4;
-  --chart-1: #00BCD4;
-  --chart-2: #FFF176;
-  --chart-3: #37474F;
-  --chart-4: #F44336;
-  --chart-5: #B0BEC5;
-  --sidebar: #212121;
-  --sidebar-foreground: #FAFAFA;
-  --sidebar-primary: #00BCD4;
-  --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #FFF176;
-  --sidebar-accent-foreground: #000000;
-  --sidebar-border: #424242;
-  --sidebar-ring: #00BCD4;
-}
-
-/* High Contrast Mode */
-.high-contrast {
-  --background: oklch(0 0 0); /* Pure black */
-  --foreground: oklch(1 0 0); /* Pure white */
-  --card: oklch(0.1 0 0); /* Very dark gray */
-  --card-foreground: oklch(1 0 0);
-  --primary: oklch(0.8 0.3 142); /* Bright green */
-  --primary-foreground: oklch(0 0 0);
-  --secondary: oklch(0.8 0.3 220); /* Bright blue */
-  --secondary-foreground: oklch(0 0 0);
-  --muted: oklch(0.2 0 0);
-  --muted-foreground: oklch(0.9 0 0);
-  --border: oklch(0.5 0 0); /* Medium gray borders */
-  --input: oklch(0.1 0 0);
-  --ring: oklch(0.9 0.3 220); /* Bright blue focus ring */
-}
-
-.high-contrast * {
-  border-color: oklch(0.5 0 0) !important;
-}
-
-.high-contrast button,
-.high-contrast .bg-primary {
-  background-color: oklch(0.8 0.3 142) !important;
-  color: oklch(0 0 0) !important;
-}
-
-.high-contrast .bg-secondary {
-  background-color: oklch(0.8 0.3 220) !important;
-  color: oklch(0 0 0) !important;
-}
-
-/* Font Size Variants */
-.font-large {
-  font-size: 1.125rem; /* 18px base instead of 16px */
-}
-
-.font-large h1 {
-  font-size: 2.5rem;
-}
-.font-large h2 {
-  font-size: 2rem;
-}
-.font-large h3 {
-  font-size: 1.75rem;
-}
-.font-large h4 {
-  font-size: 1.5rem;
-}
-.font-large .text-sm {
-  font-size: 1rem;
-}
-.font-large .text-xs {
-  font-size: 0.875rem;
-}
-
-.font-extra-large {
-  font-size: 1.25rem; /* 20px base */
-}
-
-.font-extra-large h1 {
-  font-size: 3rem;
-}
-.font-extra-large h2 {
-  font-size: 2.5rem;
-}
-.font-extra-large h3 {
-  font-size: 2rem;
-}
-.font-extra-large h4 {
-  font-size: 1.75rem;
-}
-.font-extra-large .text-sm {
-  font-size: 1.125rem;
-}
-.font-extra-large .text-xs {
-  font-size: 1rem;
-}
-
-/* Low Bandwidth Optimizations */
-@media (max-width: 768px) and (max-resolution: 1dppx) {
-  /* Reduce animations for low-end devices */
-  * {
-    animation-duration: 0.1s !important;
-    transition-duration: 0.1s !important;
-  }
-
-  /* Simplify shadows and effects */
-  .shadow-lg,
-  .shadow-xl,
-  .shadow-2xl {
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
-  }
-
-  /* Reduce blur effects */
-  .backdrop-blur-sm,
-  .backdrop-blur,
-  .backdrop-blur-md {
-    backdrop-filter: none !important;
-    background-color: rgba(255, 255, 255, 0.9) !important;
-  }
-}
-
-/* Enhanced Focus Indicators for Accessibility */
-*:focus-visible {
-  outline: 2px solid oklch(0.6 0.2 220);
-  outline-offset: 2px;
-}
-
-.high-contrast *:focus-visible {
-  outline: 3px solid oklch(0.9 0.3 220);
-  outline-offset: 3px;
-}
-
-/* Screen Reader Only Content */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* Reduced Motion Support */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* Touch Target Improvements for Mobile */
-@media (max-width: 768px) {
-  button,
-  .clickable,
-  [role="button"] {
-    min-height: 44px;
-    min-width: 44px;
-  }
+  --background: #1f2937;
+  --foreground: #f9fafb;
+  --card: #374151;
+  --card-foreground: #f9fafb;
+  --popover: #374151;
+  --popover-foreground: #f9fafb;
+  --primary: #22c55e; /* New primary green */
+  --primary-foreground: #ffffff;
+  --secondary: #6b7280; /* New secondary gray */
+  --secondary-foreground: #1f2937;
+  --muted: #4b5563;
+  --muted-foreground: #9ca3af;
+  --accent: #16a34a; /* New accent green */
+  --accent-foreground: #1f2937;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #4b5563;
+  --input: #374151;
+  --ring: rgba(34, 197, 94, 0.5); /* New ring green */
+  --chart-1: #22c55e;
+  --chart-2: #16a34a;
+  --chart-3: #9ca3af;
+  --chart-4: #4b5563;
+  --chart-5: #374151;
+  --sidebar: #1f2937;
+  --sidebar-foreground: #f9fafb;
+  --sidebar-primary: #22c55e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #16a34a;
+  --sidebar-accent-foreground: #1f2937;
+  --sidebar-border: #4b5563;
+  --sidebar-ring: rgba(34, 197, 94, 0.5);
 }
 
 @theme inline {
@@ -276,361 +124,17 @@
   }
 }
 
-/* Component-Specific Theme Classes for Data-Driven Aesthetic */
-
-/* Primary Navigation & Main Actions */
-.nav-primary {
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-  border: 1px solid hsla(var(--primary), 0.8);
-}
-
-.btn-primary, .btn-track-bus, .btn-book-ticket {
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-  border: 1px solid hsla(var(--primary), 0.8);
-  font-weight: 600;
-  transition: all 0.2s ease;
-}
-
-.btn-primary:hover, .btn-track-bus:hover, .btn-book-ticket:hover {
-  background: hsla(var(--primary), 0.9);
-  border-color: hsl(var(--primary));
-  transform: translateY(-1px);
-}
-
-/* Accent Highlights - Live Data & ETA */
-.live-bus-pin, .bus-marker {
-  background: hsl(var(--accent));
-  color: hsl(var(--accent-foreground));
-  border: 2px solid hsl(var(--accent));
-  box-shadow: 0 2px 8px hsla(var(--accent), 0.4);
-  border-radius: 50%;
-  font-weight: 700;
-  animation: pulse-accent 2s infinite;
-}
-
-.eta-highlight, .time-highlight {
-  background: hsla(var(--accent), 0.15);
-  color: hsl(var(--accent-foreground));
-  border: 1px solid hsl(var(--accent));
-  border-radius: 4px;
-  padding: 2px 8px;
-  font-weight: 600;
-  display: inline-block;
-}
-
-/* Emergency & SOS - High Contrast */
-.sos-alert, .emergency-button {
-  background: hsl(var(--destructive));
-  color: hsl(var(--destructive-foreground));
-  border: 2px solid hsl(var(--destructive));
-  font-weight: 700;
-  font-size: 1.1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  animation: pulse-emergency 1.5s infinite;
-}
-
-.sos-alert:hover, .emergency-button:hover {
-  background: hsla(var(--destructive), 0.9);
-  box-shadow: 0 4px 12px hsla(var(--destructive), 0.5);
-}
-
-/* Data Cards with Minimal Aesthetic */
-.data-card {
-  background: hsl(var(--card));
-  border: 1px solid hsl(var(--border));
-  border-radius: 8px;
-  box-shadow: 0 1px 3px hsla(var(--foreground), 0.1);
-  transition: all 0.2s ease;
-}
-
-.data-card:hover {
-  border-color: hsl(var(--primary));
-  box-shadow: 0 4px 12px hsla(var(--primary), 0.15);
-}
-
-.data-label {
-  color: hsl(var(--muted-foreground));
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.data-value {
-  color: hsl(var(--foreground));
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-top: 2px;
-}
-
-/* Animations for Live Elements */
-@keyframes pulse-accent {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.8; transform: scale(1.05); }
-}
-
-@keyframes pulse-emergency {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-/* Responsive Design Utilities */
-@media (max-width: 768px) {
-  .container {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-  
-  .data-card {
-    padding: 1rem;
-  }
-  
-  .data-value {
-    font-size: 1.125rem;
-  }
-  
+/* Dashboard Specific Styles */
+@layer components {
   .eta-highlight {
-    padding: 1px 6px;
-    font-size: 0.75rem;
+    @apply text-sm font-bold text-primary;
   }
   
   .live-bus-pin {
-    width: 24px;
-    height: 24px;
-    font-size: 10px;
-  }
-}
-
-@media (max-width: 640px) {
-  .data-value {
-    font-size: 1rem;
+    @apply rounded-full bg-green-500 animate-pulse;
   }
   
-  .data-label {
-    font-size: 0.75rem;
-  }
-  
-  .nav-primary {
-    padding: 1rem;
-  }
-  
-  .btn-primary, .btn-track-bus, .btn-book-ticket {
-    padding: 0.5rem 1rem;
-    font-size: 0.875rem;
-  }
-}
-
-/* Mobile-first Grid Layouts */
-.mobile-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-
-@media (min-width: 640px) {
-  .mobile-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .mobile-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-/* Touch-friendly Interactive Elements */
-@media (hover: none) and (pointer: coarse) {
-  .data-card:hover {
-    transform: none;
-    border-color: hsl(var(--border));
-    box-shadow: 0 1px 3px hsla(var(--foreground), 0.1);
-  }
-  
-  .btn-primary:hover, .btn-track-bus:hover, .btn-book-ticket:hover {
-    transform: none;
-    background: hsl(var(--primary));
-  }
-  
-  /* Increase touch targets */
-  .btn-primary, .btn-track-bus, .btn-book-ticket {
-    min-height: 44px;
-    min-width: 44px;
-  }
-}
-
-/* Accessibility Enhancements */
-/* High contrast mode support */
-@media (prefers-contrast: high) {
   .data-card {
-    border-width: 2px;
-  }
-  
-  .btn-primary, .btn-track-bus, .btn-book-ticket {
-    border-width: 2px;
-    font-weight: 700;
-  }
-  
-  .eta-highlight {
-    border-width: 2px;
-    font-weight: 700;
-  }
-}
-
-/* Reduced motion support */
-@media (prefers-reduced-motion: reduce) {
-  .live-bus-pin,
-  .sos-alert,
-  .emergency-button {
-    animation: none;
-  }
-  
-  .btn-primary:hover, .btn-track-bus:hover, .btn-book-ticket:hover {
-    transform: none;
-    transition: none;
-  }
-  
-  .data-card:hover {
-    transform: none;
-    transition: background-color 0.1s ease;
-  }
-}
-
-/* Focus indicators for keyboard navigation */
-.btn-primary:focus-visible,
-.btn-track-bus:focus-visible,
-.btn-book-ticket:focus-visible,
-.data-card:focus-visible {
-  outline: 2px solid hsl(var(--accent));
-  outline-offset: 2px;
-}
-
-/* Screen reader only content */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* Scrollbar Utilities */
-@layer utilities {
-  .scrollbar-thin {
-    scrollbar-width: thin;
-  }
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 4px;
-  }
-  .scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--border));
-    border-radius: 6px;
-    transition: background-color 0.2s ease;
-  }
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-    background-color: hsl(var(--border) / 0.8);
-  }
-  
-  .scrollbar-track-transparent::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  
-  .scrollbar-thumb-border\/30::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--border) / 0.3);
-  }
-  
-  .hover\:scrollbar-thumb-border\/50:hover::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--border) / 0.5);
-  }
-}
-
-/* Mobile-First Responsive Utilities */
-@layer utilities {
-  /* Safe area utilities for modern mobile devices */
-  .safe-top {
-    padding-top: env(safe-area-inset-top);
-  }
-  .safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  
-  /* Mobile viewport fixes */
-  .min-h-screen-mobile {
-    min-height: 100vh;
-    min-height: 100svh; /* Use small viewport height on mobile */
-  }
-  
-  /* Touch-friendly sizing */
-  .touch-target {
-    min-height: 44px;
-    min-width: 44px;
-  }
-  
-  /* Mobile-optimized spacing */
-  .mobile-padding {
-    padding-left: 1rem;
-    padding-right: 1rem;
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
-  }
-  
-  @media (min-width: 640px) {
-    .mobile-padding {
-      padding-left: 1.5rem;
-      padding-right: 1.5rem;
-      padding-top: 1rem;
-      padding-bottom: 1rem;
-    }
-  }
-  
-  /* Prevent text selection on interactive elements */
-  .select-none-touch {
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
-  }
-  
-  /* Better mobile tap targets */
-  .tap-highlight-transparent {
-    -webkit-tap-highlight-color: transparent;
-  }
-  
-  /* Mobile container fixes */
-  .mobile-container {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
-  }
-  
-  /* Better mobile grid layouts */
-  .mobile-grid {
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: 1fr;
-  }
-  
-  @media (min-width: 640px) {
-    .mobile-grid {
-      gap: 1rem;
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  
-  @media (min-width: 1024px) {
-    .mobile-grid {
-      gap: 1.5rem;
-      grid-template-columns: repeat(3, 1fr);
-    }
+    @apply bg-card border-border hover:shadow-md transition-shadow;
   }
 }

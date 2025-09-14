@@ -28,6 +28,23 @@ exports.getById = async (req, res, next) => {
   }
 };
 
+// GET /api/routes/:id/stops
+exports.getRouteStops = async (req, res, next) => {
+  try {
+    const route = await Route.findById(req.params.id).lean();
+    if (!route) return res.status(404).json({ message: 'Route not found' });
+
+    let stops = [];
+    if (route.stopIds?.length) {
+      stops = await Stop.find({ _id: { $in: route.stopIds } }).lean();
+    }
+
+    res.json({ ok: true, stops });
+  } catch (err) {
+    next(err);
+  }
+};
+
 // POST /api/routes  (simple creator for admin tools)
 exports.create = async (req, res, next) => {
   try {
