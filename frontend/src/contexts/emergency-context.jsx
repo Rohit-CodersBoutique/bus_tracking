@@ -1,6 +1,8 @@
 "use client"
 
 import { createContext, useContext, useState, useEffect } from "react"
+import { EmergencyAPI } from "../lib/api"
+import io from "socket.io-client"
 
 const EmergencyContext = createContext()
 
@@ -13,42 +15,7 @@ export function useEmergency() {
 }
 
 export function EmergencyContextProvider({ children }) {
-  const [emergencyAlerts, setEmergencyAlerts] = useState([
-    {
-      id: "EMG001",
-      type: "SOS Alert",
-      priority: "critical",
-      status: "active",
-      timestamp: new Date(Date.now() - 120000).toISOString(), // 2 minutes ago
-      busId: "OD-05-AB-1234",
-      route: "Angul - Bhubaneswar",
-      location: "Near City Mall, Angul",
-      coordinates: { lat: 20.8397, lng: 85.0916 },
-      passengerPhone: "+91-98765-43210",
-      passengerName: "Rajesh Kumar",
-      description: "Emergency SOS activated - Passenger in distress",
-      responseTime: null,
-      assignedOfficer: null,
-      isNew: false
-    },
-    {
-      id: "EMG002", 
-      type: "Medical Emergency",
-      priority: "high",
-      status: "responding",
-      timestamp: new Date(Date.now() - 300000).toISOString(), // 5 minutes ago
-      busId: "OD-05-CD-5678",
-      route: "City Center Loop",
-      location: "Government College, Angul",
-      coordinates: { lat: 20.8347, lng: 85.0866 },
-      passengerPhone: "+91-87654-32109",
-      passengerName: "Priya Sharma",
-      description: "Passenger requires medical assistance",
-      responseTime: "3 min",
-      assignedOfficer: "Dr. Amit Patel",
-      isNew: false
-    }
-  ])
+  const [emergencyAlerts, setEmergencyAlerts] = useState([])
 
   const [newAlertSound] = useState(() => {
     if (typeof Audio !== "undefined") {
@@ -58,6 +25,44 @@ export function EmergencyContextProvider({ children }) {
     }
     return null
   })
+
+  // Load real emergency data from API
+  useEffect(() => {
+    const loadEmergencyData = async () => {
+      try {
+        const response = await EmergencyAPI.getEmergencyList()
+        if (response.data && response.data.emergencies) {
+          setEmergencyAlerts(response.data.emergencies)
+        }
+      } catch (error) {
+        console.error('Failed to load emergency data:', error)
+        // Keep some mock data as fallback for demo
+        setEmergencyAlerts([
+          {
+            id: "EMG001",
+            type: "SOS Alert",
+            category: "incident",
+            priority: "critical",
+            status: "active",
+            timestamp: new Date(Date.now() - 120000).toISOString(),
+            busId: "OD-05-AB-1234",
+            route: "Angul - Bhubaneswar",
+            location: "Near City Mall, Angul",
+            coordinates: { lat: 20.8397, lng: 85.0916 },
+            passengerPhone: "+91-98765-43210",
+            passengerName: "Rajesh Kumar",
+            message: "Emergency SOS activated - Passenger in distress",
+            responseTime: null,
+            assignedOfficer: null,
+            hasAudio: false,
+            isNew: false
+          }
+        ])
+      }
+    }
+
+    loadEmergencyData()
+  }, [])
 
   // Add new emergency alert
   const addEmergencyAlert = (alertData) => {

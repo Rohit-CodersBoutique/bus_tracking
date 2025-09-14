@@ -168,6 +168,19 @@ exports.getBooking = async (req, res, next) => {
   }
 };
 
+/* Get user bookings */
+exports.getUserBookings = async (req, res, next) => {
+  try {
+    const userId = req.params.userId;
+    if (!ObjectId.isValid(userId)) return res.status(400).json({ message: 'invalid userId' });
+    
+    const bookings = await Booking.find({ user: userId }).sort({ createdAt: -1 });
+    return res.json({ ok: true, bookings });
+  } catch (err) {
+    next(err);
+  }
+};
+
 /* Cancel a booking */
 exports.cancelBooking = async (req, res, next) => {
   try {

@@ -3,8 +3,8 @@ const Stop = require('../models/Stop');
 // Optional: use a service for ETA if you add Mapbox later
 let getETAsForStop = null;
 try {
-  // if you later create services/etaService.js, it will be used automatically
-  ({ getETAsForStop } = require('../services/etaService'));
+  // if you later create services/etaServices.js, it will be used automatically
+  ({ getETAsForStop } = require('../services/etaServices'));
 } catch (_) { /* keep null (fallback below) */ }
 
 // GET /api/stops/near?lat=..&lon=..&radius=..(meters)
@@ -66,6 +66,24 @@ exports.getETAs = async (req, res, next) => {
 
     const etas = await getETAsForStop(id, routeId);
     res.json({ etas });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// GET /api/stops/:id/schedule
+exports.getSchedule = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    
+    // Mock schedule data for now - replace with real data from database
+    const schedule = [
+      { busId: 'BUS001', route: 'Route A', eta: '5 min', time: '09:30 AM' },
+      { busId: 'BUS002', route: 'Route B', eta: '12 min', time: '09:45 AM' },
+      { busId: 'BUS003', route: 'Route C', eta: '8 min', time: '10:00 AM' }
+    ];
+    
+    res.json({ ok: true, schedule });
   } catch (err) {
     next(err);
   }

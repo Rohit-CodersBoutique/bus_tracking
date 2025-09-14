@@ -6,7 +6,7 @@ const mongoose = require('mongoose');
 const Bus = require('../models/Bus');
 const Route = require('../models/Route');
 
-const { connectDB } = require('../config/db');
+const connectDB = require('../config/db');
 
 const sampleRoutes = [
   {

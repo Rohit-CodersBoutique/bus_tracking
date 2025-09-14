@@ -51,22 +51,24 @@ export default function BookPage() {
     try {
       const user = JSON.parse(localStorage.getItem("user") || "{}")
       const bookingPayload = {
-        routeId: bookingData.selectedBus?.routeId,
         busId: bookingData.selectedBus?.id,
-        origin: bookingData.origin,
-        destination: bookingData.destination,
-        date: bookingData.date,
-        passengers: bookingData.passengers,
-        totalFare: bookingData.totalFare,
         userId: user.id,
+        seatNumber: "A1", // Default seat for now
+        amount: bookingData.totalFare,
+        phone: user.phone || "+91XXXXXXXXXX",
+        busNumber: bookingData.selectedBus?.vehicleNo || bookingData.selectedBus?.id,
+        routeNum: bookingData.selectedBus?.route || `${bookingData.origin} - ${bookingData.destination}`,
+        stopName: bookingData.origin,
+        destination: bookingData.destination,
+        arrivalTs: new Date().toISOString()
       }
 
       const response = await BookingAPI.create(bookingPayload)
       
-      if (response.data.success) {
+      if (response.data.ok) {
         setBookingData({
           ...bookingData,
-          bookingId: response.data.booking.id
+          bookingId: response.data.bookingId
         })
         setCurrentStep("payment")
       } else {
@@ -101,7 +103,7 @@ export default function BookPage() {
         method: "UPI",
       }
 
-      const response = await PaymentAPI.initiate(paymentPayload)
+      const response = await PaymentAPI.book(paymentPayload)
       
       if (response.data.success) {
         // In real implementation, this would redirect to payment gateway

@@ -12,4 +12,7 @@ router.get('/:id', stopController.getById);
 // ETAs for a stop (optionally filtered by routeId) (public)
 router.get('/:id/eta', stopController.getETAs);
 
+// Schedule for a stop (buses arriving at this stop)
+router.get('/:id/schedule', stopController.getSchedule);
+
 module.exports = router;
