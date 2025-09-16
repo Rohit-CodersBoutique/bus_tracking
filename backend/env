@@ -29,9 +29,10 @@ PAYMENT_WEBHOOK_SECRET=your_secret_here
 # ========================
 # Twilio SMS (optional — leave empty to simulate SMS sending)
 # ========================
-TWILIO_ACCOUNT_SID=
-TWILIO_AUTH_TOKEN=
+TWILIO_ACCOUNT_SID=AC9df25fff9bcce73978acd5cd234c7e3c
+TWILIO_AUTH_TOKEN=1e163ecbf57be1c17e9464955526532
 TWILIO_FROM=+12025550123
+TWILIO_MESSAGING_SERVICE_SID=MG37f9dc992cf4ef219fb7af2996c8d8fa
 
 # ========================
 API_KEY=<your-key>
