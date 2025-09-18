@@ -12,7 +12,7 @@ const cron = require('node-cron');
 const connectDB = require('./config/db');
 
 // Routes (ensure these files exist)
-const authRoutes = require('./routes/authRoutes');
+const auth = require('./routes/auth');
 const driverRoutes = require('./routes/driverRoutes');
 const busRoutes = require('./routes/busRoutes');
 const reportRoutes = require('./routes/reportRoutes');
@@ -23,7 +23,7 @@ const sosRoutes = require('./routes/sosRoutes');
 const emergencyRoutes = require('./routes/emergencyRoutes');
 const routeRoutes = require('./routes/routeRoutes');
 const stopRoutes = require('./routes/stopRoutes');
-
+const { registerDriverNamespace } = require('./sockets/driverSocket');
 // WebSocket handler
 const wsHandler = require('./sockets/wsHandler');
 
@@ -54,7 +54,7 @@ app.use(rateLimit({
 // JSON body parser
 app.use(express.json());
 
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', auth);
 app.use('/api/driver', driverRoutes);
 app.use('/api/bus', busRoutes);
 app.use('/api/buses', busRoutes); // Backward compatibility
@@ -82,10 +82,14 @@ app.get('/', (req, res) => res.json({ message: 'Bus Tracking API is running 🚍
     await connectDB();
 
     // Socket.IO setup AFTER DB connected (but before listening)
+        // Socket.IO setup AFTER DB connected (but before listening)
     const io = new Server(server, {
       cors: { origin: process.env.CORS_ORIGIN || '*', methods: ['GET', 'POST'] }
     });
     wsHandler(io);
+
+    // register /driver namespace handlers (activate sockets/driverSocket.js)
+    registerDriverNamespace(io);
 
     // Make io available to routes/controllers
     app.set('io', io);
@@ -113,11 +117,17 @@ app.get('/', (req, res) => res.json({ message: 'Bus Tracking API is running 🚍
     });
 
     // Error handler (last middleware)
-    app.use((err, req, res, next) => {
+    // Error handler (last middleware) — now respects validation errors
+      app.use((err, req, res, next) => {
       console.error('Unhandled error:', err);
       if (res.headersSent) return next(err);
-      res.status(500).json({ message: err.message || 'internal error' });
+
+      const status = err.status || 500;
+      const payload = { message: err.message || 'internal error' };
+      if (err.details) payload.details = err.details; // e.g. Joi validation errors
+       res.status(status).json(payload);
     });
+
 
     // ---- Robust listen with retry on EADDRINUSE ----
     const DEFAULT_PORT = parseInt(process.env.PORT || '5001', 10);

@@ -1,9 +1,10 @@
-// sockets/driverSocket.js
+// backend/sockets/driverSocket.js
 // Driver namespace: JWT-auth'd drivers send GPS updates.
 // We persist lastKnown + a time-series point, and broadcast compact updates.
 const jwt = require('jsonwebtoken');
 const Bus = require('../models/Bus');
 const BusLocation = require('../models/BusLocation');
+const { updateLocation } = require('../validators/driverSchemas');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'supersecret';
 
@@ -31,12 +32,23 @@ function registerDriverNamespace(io) {
 
   nsp.on('connection', (socket) => {
     socket.on('gps', async (msg = {}) => {
-      // expected: { busId, lat, lon, speed?, heading?, ts?, city?, routeId?, nextStopId? }
-      try {
-        const { busId, lat, lon } = msg;
-        if (!busId || typeof lat !== 'number' || typeof lon !== 'number') return;
+      // Validate payload using Joi schema (server-side socket validation)
+      const { error, value } = updateLocation.validate(msg, { abortEarly: false, stripUnknown: true });
 
-        const ts = msg.ts ? new Date(msg.ts) : new Date();
+      if (error) {
+        // return structured validation error to the driver client
+        const details = error.details?.map(d => d.message) || [error.message];
+        return socket.emit('gps:error', { message: 'invalid payload', details });
+      }
+
+      // 'value' is the sanitized, typed payload
+      const payload = value;
+
+      try {
+        const { busId, lat, lon, speed, heading, ts: incomingTs, city, routeId, nextStopId } = payload;
+
+        // ts: use provided date or now
+        const ts = incomingTs ? new Date(incomingTs) : new Date();
 
         // Persist point (time series)
         await BusLocation.create({
@@ -44,8 +56,8 @@ function registerDriverNamespace(io) {
           ts,
           lat,
           lon,
-          speed: msg.speed,
-          heading: msg.heading,
+          speed,
+          heading,
           loc: { type: 'Point', coordinates: [lon, lat] }
         });
 
@@ -55,8 +67,8 @@ function registerDriverNamespace(io) {
             'lastKnown.ts': ts,
             'lastKnown.lat': lat,
             'lastKnown.lon': lon,
-            'lastKnown.speed': msg.speed,
-            'lastKnown.heading': msg.heading
+            'lastKnown.speed': speed,
+            'lastKnown.heading': heading
           }
         }).exec();
 
@@ -66,14 +78,14 @@ function registerDriverNamespace(io) {
           lat,
           lon,
           ts: ts.getTime(),
-          spd: msg.speed,
-          hdg: msg.heading
+          spd: speed,
+          hdg: heading
         };
 
         // If client provided scoping hints, target those rooms; also emit to namespace
-        if (msg.city) io.of('/public').to(`city:${msg.city}`).emit('bus:update', update);
-        if (msg.routeId) io.of('/public').to(`route:${msg.routeId}`).emit('bus:update', update);
-        if (msg.nextStopId) io.of('/public').to(`stop:${msg.nextStopId}`).emit('bus:update', update);
+        if (city) io.of('/public').to(`city:${city}`).emit('bus:update', update);
+        if (routeId) io.of('/public').to(`route:${routeId}`).emit('bus:update', update);
+        if (nextStopId) io.of('/public').to(`stop:${nextStopId}`).emit('bus:update', update);
 
         io.of('/public').emit('bus:update', update);
       } catch (e) {
