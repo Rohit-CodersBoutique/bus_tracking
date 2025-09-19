@@ -1,15 +1,20 @@
-// routes/auth.js
-// Unified auth router combining both auth.js and backend/routes/authRoutes.js features.
-
+// backend/routes/auth.js
 const express = require('express');
 const jwt = require('jsonwebtoken');
-const crypto = require('crypto'); // optional for more entropy
+const crypto = require('crypto');
 const User = require('../models/User');
+const twilio = require('twilio');
 
 const router = express.Router();
 
 const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey';
 const OTP_TTL_MIN = 10;
+
+// Twilio client
+const twilioClient = process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN
+  ? twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN)
+  : null;
+const TWILIO_FROM = process.env.TWILIO_FROM;
 
 // Helper: numeric OTP
 function generateOtpCode(length = 6) {
@@ -18,22 +23,32 @@ function generateOtpCode(length = 6) {
   return otp;
 }
 
-// Hook point: replace with real SMS provider
+// send OTP via Twilio (fallback to console.log)
 function sendOtp(phone, otp) {
-  console.log(`[OTP] send to ${phone}: ${otp} (valid ${OTP_TTL_MIN} min)`);
+  if (twilioClient && TWILIO_FROM) {
+    twilioClient.messages
+      .create({
+        body: `Your OTP is ${otp}`,
+        from: TWILIO_FROM,
+        to: phone.startsWith('+') ? phone : `+91${phone}`,
+      })
+      .then(msg => console.log('Twilio message SID:', msg.sid))
+      .catch(err => console.error('Twilio send error:', err));
+  } else {
+    console.log(`[OTP] send to ${phone}: ${otp} (valid ${OTP_TTL_MIN} min)`);
+  }
 }
 
-// Normalize user verification flag
+// mark verified
 function markPhoneVerified(user) {
-  // Some models may use isPhoneVerified or isVerified
   user.isPhoneVerified = true;
   if (typeof user.isVerified !== 'undefined') user.isVerified = true;
 }
 
 // -----------------------
-// Registration (email) - supports /register and /signup (backwards compatible)
+// Register (with OTP)
 // -----------------------
-async function handleRegister(req, res) {
+router.post('/register', async (req, res) => {
   try {
     const {
       fullName,
@@ -81,13 +96,10 @@ async function handleRegister(req, res) {
     console.error('register error:', err);
     return res.status(500).json({ message: 'Server error', error: err.message });
   }
-}
-
-router.post('/register', handleRegister);
-router.post('/signup', handleRegister); // backward compatibility
+});
 
 // -----------------------
-// Verify phone (by saved OTP)
+// Verify phone
 // -----------------------
 router.post('/verify-phone', async (req, res) => {
   try {
@@ -98,22 +110,17 @@ router.post('/verify-phone', async (req, res) => {
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     if (!user.otp || !user.otp.code) return res.status(400).json({ message: 'No OTP found. Request a new one.' });
-
-    if (user.isPhoneVerified || user.isVerified) return res.status(400).json({ message: 'Phone already verified' });
-
-    if (user.otp.expiresAt < new Date()) {
-      return res.status(400).json({ message: 'OTP expired. Request a new one.' });
-    }
-
-    if (user.otp.code !== String(otp)) {
-      return res.status(400).json({ message: 'Invalid OTP' });
-    }
+    if (user.isPhoneVerified) return res.status(400).json({ message: 'Phone already verified' });
+    if (user.otp.expiresAt < new Date()) return res.status(400).json({ message: 'OTP expired. Request a new one.' });
+    if (user.otp.code !== String(otp)) return res.status(400).json({ message: 'Invalid OTP' });
 
     markPhoneVerified(user);
     user.otp = undefined;
     await user.save();
 
-    return res.json({ message: 'Phone verified successfully' });
+    const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: '7d' });
+
+    return res.json({ message: 'Phone verified successfully', token });
   } catch (err) {
     console.error('verify-phone error:', err);
     return res.status(500).json({ message: 'Server error', error: err.message });
@@ -130,8 +137,7 @@ router.post('/resend-otp', async (req, res) => {
 
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: 'User not found' });
-
-    if (user.isPhoneVerified || user.isVerified) return res.status(400).json({ message: 'Phone already verified' });
+    if (user.isPhoneVerified) return res.status(400).json({ message: 'Phone already verified' });
 
     const otpCode = generateOtpCode(6);
     user.otp = {
@@ -150,9 +156,9 @@ router.post('/resend-otp', async (req, res) => {
 });
 
 // -----------------------
-// Login (email/password) - supports /login and /signin
+// Login (email/password)
 // -----------------------
-async function handleLogin(req, res) {
+router.post('/login', async (req, res) => {
   try {
     const { email, password, rememberMe } = req.body;
     if (!email || !password) return res.status(400).json({ message: 'Missing credentials' });
@@ -162,6 +168,10 @@ async function handleLogin(req, res) {
 
     const isMatch = await user.comparePassword(password);
     if (!isMatch) return res.status(400).json({ message: 'Invalid email or password' });
+
+    if (!user.isPhoneVerified) {
+      return res.status(403).json({ message: 'Phone not verified. Please verify with OTP first.' });
+    }
 
     const expiresIn = rememberMe ? '7d' : '1h';
     const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn });
@@ -181,99 +191,37 @@ async function handleLogin(req, res) {
     console.error('login error:', err);
     return res.status(500).json({ message: 'Server error', error: err.message });
   }
-}
-
-router.post('/login', handleLogin);
-router.post('/signin', handleLogin);
+});
 
 // -----------------------
-// OTP demo endpoints (backward-compatible demo behavior)
-// - /otp/register: logs/sends a static OTP (123456)
-// - /otp/login: accepts 6-digit OTP (or "123456") and finds/creates user, returns JWT
+// User management (DEV ONLY)
 // -----------------------
-router.post('/otp/register', async (req, res) => {
+router.get('/users', async (req, res) => {
   try {
-    const { phone, name } = req.body;
-    if (!phone) return res.status(400).json({ success: false, message: 'Phone number is required' });
-
-    const otp = '123456';
-    console.log(`OTP request for phone: ${phone}`);
-    console.log(`OTP for ${phone}: ${otp}`);
-
-    // In demo, we do not persist anything; production should store OTP tied to user
-    return res.json({ success: true, message: 'OTP sent successfully. Use 123456 for demo.' });
+    const users = await User.find({}, '_id fullName email phone isPhoneVerified createdAt');
+    res.json(users);
   } catch (err) {
-    console.error('otp/register error:', err);
-    return res.status(500).json({ success: false, message: 'Server error during registration' });
+    res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
 
-router.post('/otp/login', async (req, res) => {
+router.delete('/users/:id', async (req, res) => {
   try {
-    const { phone, otp } = req.body;
-    if (!phone || !otp || String(otp).length !== 6) {
-      return res.status(400).json({ success: false, message: 'Phone number and 6-digit OTP are required' });
-    }
-
-    // Demo: accept static 123456 OR accept any 6-digit OTP (for testing)
-    // Replace with strict checking in production
-    let user;
-    try {
-      user = await User.findOne({ phone }).exec();
-    } catch (e) {
-      user = null;
-    }
-
-    if (!user) {
-      // create minimal demo user (catch save errors)
-      user = new User({
-        phone,
-        fullName: req.body.name || 'Demo User',
-        // mark verified for demo
-        isPhoneVerified: true,
-        password: crypto.randomBytes(16).toString('hex'), // random password (not used in OTP flow)
-      });
-      try {
-        await user.save();
-      } catch (err) {
-        // fallback to a fake user object (keeps demo flow alive if DB fails)
-        user = { _id: 'demo-user-id', phone, fullName: 'Demo User' };
-      }
-    }
-
-    const token = jwt.sign({ userId: user._id, phone: user.phone }, JWT_SECRET, { expiresIn: '7d' });
-
-    return res.json({
-      success: true,
-      message: 'Login successful',
-      token,
-      user: {
-        id: user._id,
-        name: user.fullName,
-        phone: user.phone,
-      },
-    });
+    const user = await User.findByIdAndDelete(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    res.json({ message: 'User deleted', user });
   } catch (err) {
-    console.error('otp/login error:', err);
-    return res.status(500).json({ success: false, message: 'Server error during login' });
+    res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
 
-// -----------------------
-// Whoami endpoint (keeps previous behavior)
-// -----------------------
-router.get('/me', (req, res) => {
-  if (req.user) return res.json({ ok: true, user: req.user });
-  return res.json({ ok: true, user: null });
-});
-
-// -----------------------
-// Forgot password placeholder (keeps original placeholder)
-// -----------------------
-router.post('/forgot-password', async (req, res) => {
-  return res.json({
-    message: 'Forgot password endpoint - implement email/SMS sending',
-  });
+router.delete('/users', async (req, res) => {
+  try {
+    const result = await User.deleteMany({});
+    res.json({ message: 'All users deleted', deletedCount: result.deletedCount });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
 });
 
 module.exports = router;

@@ -1,0 +1,151 @@
+{
+  "createdAt": "2025-09-19T18:15:08.812Z",
+  "routes": [
+    {
+      "_id": "68cd9dac93e6c6556dbed467",
+      "code": "R-ANGL-1",
+      "stops": [
+        {
+          "_id": "68cd9dac93e6c6556dbed451",
+          "name": "Angul Bus Stand"
+        },
+        {
+          "_id": "68cd9dac93e6c6556dbed461",
+          "name": "Town Market"
+        },
+        {
+          "_id": "68cd9dac93e6c6556dbed463",
+          "name": "District Hospital"
+        },
+        {
+          "_id": "68cd9dac93e6c6556dbed465",
+          "name": "Angul Railway Station"
+        }
+      ]
+    },
+    {
+      "_id": "68cd9dac93e6c6556dbed475",
+      "code": "R-ANGL-2",
+      "stops": [
+        {
+          "_id": "68cd9dac93e6c6556dbed46d",
+          "name": "Angul Bus Stand"
+        },
+        {
+          "_id": "68cd9dac93e6c6556dbed46f",
+          "name": "Main Road"
+        },
+        {
+          "_id": "68cd9dac93e6c6556dbed471",
+          "name": "Industrial Area Gate"
+        },
+        {
+          "_id": "68cd9dac93e6c6556dbed473",
+          "name": "NALCO Colony"
+        }
+      ]
+    },
+    {
+      "_id": "68cd9dac93e6c6556dbed483",
+      "code": "R-ANGL-3",
+      "stops": [
+        {
+          "_id": "68cd9dac93e6c6556dbed47b",
+          "name": "Town Market"
+        },
+        {
+          "_id": "68cd9dac93e6c6556dbed47d",
+          "name": "School Road"
+        },
+        {
+          "_id": "68cd9dac93e6c6556dbed47f",
+          "name": "Gopabandhu Nagar"
+        },
+        {
+          "_id": "68cd9dac93e6c6556dbed481",
+          "name": "Residential Colony"
+        }
+      ]
+    }
+  ],
+  "buses": [
+    {
+      "_id": "68cd9dac93e6c6556dbed469",
+      "vehicleNo": "OD-ANGL-627-87840",
+      "route": "68cd9dac93e6c6556dbed467",
+      "capacity": 30,
+      "lastKnown": {
+        "ts": "2025-09-19T18:15:08.784Z",
+        "lat": 20.852009119559693,
+        "lon": 85.10667037110784,
+        "speed": 8,
+        "heading": 273
+      }
+    },
+    {
+      "_id": "68cd9dac93e6c6556dbed46b",
+      "vehicleNo": "OD-ANGL-515-87981",
+      "route": "68cd9dac93e6c6556dbed467",
+      "capacity": 40,
+      "lastKnown": {
+        "ts": "2025-09-19T18:15:08.798Z",
+        "lat": 20.84800387552613,
+        "lon": 85.09831755142932,
+        "speed": 29,
+        "heading": 267
+      }
+    },
+    {
+      "_id": "68cd9dac93e6c6556dbed477",
+      "vehicleNo": "OD-ANGL-365-88040",
+      "route": "68cd9dac93e6c6556dbed475",
+      "capacity": 30,
+      "lastKnown": {
+        "ts": "2025-09-19T18:15:08.804Z",
+        "lat": 20.8490051947666,
+        "lon": 85.10978737472462,
+        "speed": 38,
+        "heading": 11
+      }
+    },
+    {
+      "_id": "68cd9dac93e6c6556dbed479",
+      "vehicleNo": "OD-ANGL-474-88051",
+      "route": "68cd9dac93e6c6556dbed475",
+      "capacity": 40,
+      "lastKnown": {
+        "ts": "2025-09-19T18:15:08.805Z",
+        "lat": 20.849936167598184,
+        "lon": 85.09271381740012,
+        "speed": 49,
+        "heading": 234
+      }
+    },
+    {
+      "_id": "68cd9dac93e6c6556dbed485",
+      "vehicleNo": "OD-ANGL-392-88100",
+      "route": "68cd9dac93e6c6556dbed483",
+      "capacity": 30,
+      "lastKnown": {
+        "ts": "2025-09-19T18:15:08.810Z",
+        "lat": 20.848773913377233,
+        "lon": 85.0935175964496,
+        "speed": 24,
+        "heading": 127
+      }
+    },
+    {
+      "_id": "68cd9dac93e6c6556dbed487",
+      "vehicleNo": "OD-ANGL-659-88111",
+      "route": "68cd9dac93e6c6556dbed483",
+      "capacity": 40,
+      "lastKnown": {
+        "ts": "2025-09-19T18:15:08.811Z",
+        "lat": 20.849650135314867,
+        "lon": 85.10254499010198,
+        "speed": 24,
+        "heading": 100
+      }
+    }
+  ]
+}
