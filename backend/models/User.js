@@ -14,15 +14,17 @@ const userSchema = new mongoose.Schema({
   phone: { type: String, required: true, unique: true, trim: true },
   city: { type: String, trim: true },
   password: { type: String, required: true },
+
   isPhoneVerified: { type: Boolean, default: false },
   otp: {
     code: String,
     expiresAt: Date,
   },
-  createdAt: { type: Date, default: Date.now },
-});
 
-// Use synchronous hashing in pre-save for simplicity (acceptable in small apps/dev)
+  createdAt: { type: Date, default: Date.now },
+}, { timestamps: true });
+
+// hash password before save
 userSchema.pre('save', function (next) {
   if (!this.isModified('password')) return next();
   try {
@@ -34,12 +36,11 @@ userSchema.pre('save', function (next) {
   }
 });
 
-// Compare password method (sync)
+// compare password
 userSchema.methods.comparePassword = function (plain) {
   try {
     return bcrypt.compareSync(plain, this.password);
   } catch (err) {
-    // in case of error, return false
     return false;
   }
 };

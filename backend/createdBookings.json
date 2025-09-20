@@ -1,0 +1,170 @@
+{
+  "createdAt": "2025-09-19T18:15:08.831Z",
+  "bookings": [
+    {
+      "bookingId": "68cd9dac93e6c6556dbed489",
+      "busId": "68cd9dac93e6c6556dbed46b",
+      "seatNumber": "1",
+      "payload": {
+        "bus": "68cd9dac93e6c6556dbed46b",
+        "busNumber": "OD-ANGL-515-87981",
+        "routeNum": "R-ANGL-1",
+        "seatNumber": "1",
+        "stopName": "District Hospital",
+        "arrivalTs": "2025-09-19T18:25:08.818Z",
+        "destination": "Angul Railway Station",
+        "userId": null,
+        "amount": 189,
+        "currency": "INR",
+        "phone": "900008531",
+        "status": "PENDING",
+        "upiTxnId": "txn_test_1758305708818_0",
+        "paymentLogs": [
+          {
+            "method": "test",
+            "txnId": "txn_test_1758305708818_0",
+            "amount": 189,
+            "ts": "2025-09-19T18:15:08.818Z"
+          }
+        ]
+      },
+      "response": {
+        "bus": "68cd9dac93e6c6556dbed46b",
+        "busNumber": "OD-ANGL-515-87981",
+        "routeNum": "R-ANGL-1",
+        "seatNumber": "1",
+        "stopName": "District Hospital",
+        "arrivalTs": "2025-09-19T18:25:08.818Z",
+        "destination": "Angul Railway Station",
+        "userId": null,
+        "amount": 189,
+        "currency": "INR",
+        "phone": "900008531",
+        "status": "PENDING",
+        "upiTxnId": "txn_test_1758305708818_0",
+        "paymentLogs": [
+          {
+            "method": "test",
+            "txnId": "txn_test_1758305708818_0",
+            "amount": 189,
+            "ts": "2025-09-19T18:15:08.818Z"
+          }
+        ],
+        "_id": "68cd9dac93e6c6556dbed489",
+        "createdAt": "2025-09-19T18:15:08.818Z",
+        "updatedAt": "2025-09-19T18:15:08.819Z",
+        "__v": 0
+      }
+    },
+    {
+      "bookingId": "68cd9dac93e6c6556dbed48b",
+      "busId": "68cd9dac93e6c6556dbed469",
+      "seatNumber": "2",
+      "payload": {
+        "bus": "68cd9dac93e6c6556dbed469",
+        "busNumber": "OD-ANGL-627-87840",
+        "routeNum": "R-ANGL-1",
+        "seatNumber": "2",
+        "stopName": "Angul Bus Stand",
+        "arrivalTs": "2025-09-19T18:30:08.829Z",
+        "destination": "Angul Railway Station",
+        "userId": null,
+        "amount": 297,
+        "currency": "INR",
+        "phone": "900002363",
+        "status": "PENDING",
+        "upiTxnId": "txn_test_1758305708829_1",
+        "paymentLogs": [
+          {
+            "method": "test",
+            "txnId": "txn_test_1758305708829_1",
+            "amount": 297,
+            "ts": "2025-09-19T18:15:08.829Z"
+          }
+        ]
+      },
+      "response": {
+        "bus": "68cd9dac93e6c6556dbed469",
+        "busNumber": "OD-ANGL-627-87840",
+        "routeNum": "R-ANGL-1",
+        "seatNumber": "2",
+        "stopName": "Angul Bus Stand",
+        "arrivalTs": "2025-09-19T18:30:08.829Z",
+        "destination": "Angul Railway Station",
+        "userId": null,
+        "amount": 297,
+        "currency": "INR",
+        "phone": "900002363",
+        "status": "PENDING",
+        "upiTxnId": "txn_test_1758305708829_1",
+        "paymentLogs": [
+          {
+            "method": "test",
+            "txnId": "txn_test_1758305708829_1",
+            "amount": 297,
+            "ts": "2025-09-19T18:15:08.829Z"
+          }
+        ],
+        "_id": "68cd9dac93e6c6556dbed48b",
+        "createdAt": "2025-09-19T18:15:08.830Z",
+        "updatedAt": "2025-09-19T18:15:08.830Z",
+        "__v": 0
+      }
+    },
+    {
+      "bookingId": "68cd9dac93e6c6556dbed48d",
+      "busId": "68cd9dac93e6c6556dbed485",
+      "seatNumber": "3",
+      "payload": {
+        "bus": "68cd9dac93e6c6556dbed485",
+        "busNumber": "OD-ANGL-392-88100",
+        "routeNum": "R-ANGL-3",
+        "seatNumber": "3",
+        "stopName": "Town Market",
+        "arrivalTs": "2025-09-19T18:35:08.830Z",
+        "destination": "School Road",
+        "userId": null,
+        "amount": 225,
+        "currency": "INR",
+        "phone": "900001455",
+        "status": "PENDING",
+        "upiTxnId": "txn_test_1758305708830_2",
+        "paymentLogs": [
+          {
+            "method": "test",
+            "txnId": "txn_test_1758305708830_2",
+            "amount": 225,
+            "ts": "2025-09-19T18:15:08.830Z"
+          }
+        ]
+      },
+      "response": {
+        "bus": "68cd9dac93e6c6556dbed485",
+        "busNumber": "OD-ANGL-392-88100",
+        "routeNum": "R-ANGL-3",
+        "seatNumber": "3",
+        "stopName": "Town Market",
+        "arrivalTs": "2025-09-19T18:35:08.830Z",
+        "destination": "School Road",
+        "userId": null,
+        "amount": 225,
+        "currency": "INR",
+        "phone": "900001455",
+        "status": "PENDING",
+        "upiTxnId": "txn_test_1758305708830_2",
+        "paymentLogs": [
+          {
+            "method": "test",
+            "txnId": "txn_test_1758305708830_2",
+            "amount": 225,
+            "ts": "2025-09-19T18:15:08.830Z"
+          }
+        ],
+        "_id": "68cd9dac93e6c6556dbed48d",
+        "createdAt": "2025-09-19T18:15:08.831Z",
+        "updatedAt": "2025-09-19T18:15:08.831Z",
+        "__v": 0
+      }
+    }
+  ]
+}
