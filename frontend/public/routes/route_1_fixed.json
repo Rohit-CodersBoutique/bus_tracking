@@ -1,0 +1,199 @@
+[
+  {
+    "route_id": "route_1",
+    "route_name": "Angul Bus Stand ↔ Talcher Road",
+    "nominal_speed_kmh": 25,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"College Chowk","lat":20.8392,"lon":85.0998},
+      {"id":"stop_3","name":"District Collectorate","lat":20.8405,"lon":85.1015},
+      {"id":"stop_4","name":"Government Hospital","lat":20.8418,"lon":85.1032},
+      {"id":"stop_5","name":"Railway Station Road","lat":20.8431,"lon":85.1048},
+      {"id":"stop_6","name":"Talcher Road Junction","lat":20.8444,"lon":85.1065}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8381, 85.0982],
+      [20.8385, 85.0988],
+      [20.8392, 85.0998],
+      [20.8399, 85.1007],
+      [20.8405, 85.1015],
+      [20.8411, 85.1024],
+      [20.8418, 85.1032],
+      [20.8425, 85.1040],
+      [20.8431, 85.1048],
+      [20.8437, 85.1056],
+      [20.8444, 85.1065]
+    ],
+    "alt_branches": {}
+  },
+  {
+    "route_id": "route_2", 
+    "route_name": "Angul Circular - North",
+    "nominal_speed_kmh": 22,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"Police Station","lat":20.8365,"lon":85.0965},
+      {"id":"stop_3","name":"Municipal Office","lat":20.8350,"lon":85.0952},
+      {"id":"stop_4","name":"Town Hall","lat":20.8335,"lon":85.0939},
+      {"id":"stop_5","name":"Market Complex","lat":20.8348,"lon":85.0963}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8375, 85.0974],
+      [20.8370, 85.0970],
+      [20.8365, 85.0965],
+      [20.8358, 85.0958],
+      [20.8350, 85.0952],
+      [20.8342, 85.0945],
+      [20.8335, 85.0939],
+      [20.8341, 85.0951],
+      [20.8348, 85.0963],
+      [20.8356, 85.0971],
+      [20.8365, 85.0975],
+      [20.8379, 85.0978]
+    ],
+    "alt_branches": {}
+  },
+  {
+    "route_id": "route_3",
+    "route_name": "Angul ↔ Industrial Area",
+    "nominal_speed_kmh": 30,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"Industrial Gate","lat":20.8320,"lon":85.1120},
+      {"id":"stop_3","name":"Factory Complex","lat":20.8280,"lon":85.1200},
+      {"id":"stop_4","name":"Workers Colony","lat":20.8250,"lon":85.1250},
+      {"id":"stop_5","name":"Thermal Power Station","lat":20.8200,"lon":85.1320}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8375, 85.0995],
+      [20.8365, 85.1025],
+      [20.8350, 85.1065],
+      [20.8335, 85.1095],
+      [20.8320, 85.1120],
+      [20.8305, 85.1150],
+      [20.8290, 85.1175],
+      [20.8280, 85.1200],
+      [20.8265, 85.1225],
+      [20.8250, 85.1250],
+      [20.8225, 85.1285],
+      [20.8200, 85.1320]
+    ],
+    "alt_branches": {
+      "alt_103_1": {
+        "branch_id": "alt_103_1", 
+        "diverge_at_stop_id": "stop_2",
+        "rejoin_at_stop_id": "stop_4",
+        "waypoints": [
+          [20.8320, 85.1120],
+          [20.8310, 85.1100],
+          [20.8295, 85.1080],
+          [20.8275, 85.1105],
+          [20.8260, 85.1130],
+          [20.8250, 85.1250]
+        ]
+      }
+    }
+  },
+  {
+    "route_id": "route_4",
+    "route_name": "Angul East Loop",
+    "nominal_speed_kmh": 20,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"Post Office","lat":20.8395,"lon":85.1005},
+      {"id":"stop_3","name":"Bank Square","lat":20.8410,"lon":85.1025},
+      {"id":"stop_4","name":"Residential Area","lat":20.8425,"lon":85.1045}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8385, 85.0990],
+      [20.8395, 85.1005],
+      [20.8403, 85.1015],
+      [20.8410, 85.1025],
+      [20.8418, 85.1035],
+      [20.8425, 85.1045]
+    ],
+    "alt_branches": {}
+  },
+  {
+    "route_id": "route_5",
+    "route_name": "Angul South Circuit", 
+    "nominal_speed_kmh": 28,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"Gandhi Chowk","lat":20.8355,"lon":85.0995},
+      {"id":"stop_3","name":"Community Health Center","lat":20.8330,"lon":85.1015},
+      {"id":"stop_4","name":"Sports Complex","lat":20.8305,"lon":85.1035}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8370, 85.0985],
+      [20.8355, 85.0995],
+      [20.8342, 85.1005],
+      [20.8330, 85.1015],
+      [20.8318, 85.1025],
+      [20.8305, 85.1035]
+    ],
+    "alt_branches": {}
+  },
+  {
+    "route_id": "route_6",
+    "route_name": "Angul West Circuit",
+    "nominal_speed_kmh": 18,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"Fire Station","lat":20.8385,"lon":85.0955},
+      {"id":"stop_3","name":"Veterinary Hospital","lat":20.8390,"lon":85.0932},
+      {"id":"stop_4","name":"Agriculture Office","lat":20.8395,"lon":85.0910}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8382, 85.0970],
+      [20.8385, 85.0955],
+      [20.8388, 85.0943],
+      [20.8390, 85.0932],
+      [20.8393, 85.0921],
+      [20.8395, 85.0910]
+    ],
+    "alt_branches": {
+      "alt_106_1": {
+        "branch_id": "alt_106_1",
+        "diverge_at_stop_id": "stop_2", 
+        "rejoin_at_stop_id": "stop_4",
+        "waypoints": [
+          [20.8385, 85.0955],
+          [20.8375, 85.0940],
+          [20.8380, 85.0925],
+          [20.8390, 85.0915],
+          [20.8395, 85.0910]
+        ]
+      }
+    }
+  },
+  {
+    "route_id": "route_7",
+    "route_name": "Angul ↔ University Area",
+    "nominal_speed_kmh": 35,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"College Road","lat":20.8420,"lon":85.1080},
+      {"id":"stop_3","name":"University Gate","lat":20.8460,"lon":85.1180},
+      {"id":"stop_4","name":"Student Hostel","lat":20.8480,"lon":85.1220}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8390, 85.1010],
+      [20.8405, 85.1045],
+      [20.8420, 85.1080],
+      [20.8435, 85.1115],
+      [20.8450, 85.1150],
+      [20.8460, 85.1180],
+      [20.8470, 85.1200],
+      [20.8480, 85.1220]
+    ],
+    "alt_branches": {}
+  }
+]

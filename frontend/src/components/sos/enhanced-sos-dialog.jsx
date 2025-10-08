@@ -134,7 +134,10 @@ export function EnhancedSOSDialog({ isOpen, onClose, onConfirm }) {
 
   const playAudio = () => {
     if (audioRef.current) {
-      audioRef.current.play()
+      audioRef.current.play().catch((error) => {
+        console.error('Error playing recorded audio:', error)
+        setIsPlaying(false)
+      })
       setIsPlaying(true)
     }
   }
@@ -209,17 +212,8 @@ export function EnhancedSOSDialog({ isOpen, onClose, onConfirm }) {
           }
 
           try {
-            const response = await fetch('http://localhost:5002/api/emergency/create-with-audio', {
-              method: 'POST',
-              body: formData
-            })
-
-            if (response.ok) {
-              const result = await response.json()
-              onConfirm(result)
-            } else {
-              throw new Error('Failed to send emergency alert')
-            }
+            const result = await EmergencyAPI.createSOSWithAudio(formData)
+            onConfirm(result)
           } catch (apiError) {
             console.error('API Error:', apiError)
             
@@ -271,8 +265,14 @@ export function EnhancedSOSDialog({ isOpen, onClose, onConfirm }) {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-300">
-      <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto">
+    <div 
+      className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-300"
+      onClick={onClose}
+    >
+      <div 
+        className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="text-center mb-6">
           <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
             <AlertTriangle className="w-10 h-10 text-red-600" />

@@ -4,7 +4,7 @@ import axios from "axios";
 import io from "socket.io-client";
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5002/api",
+  baseURL: process.env.NEXT_PUBLIC_BACKEND_API || "http://localhost:3001/api",
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",
@@ -53,14 +53,14 @@ export const BusAPI = {
   getBus: (id) => api.get(`/bus/${id}`),
   
   // Get current location
-  getLocation: (busId) => api.get(`/bus/${busId}/location`),
+  getLocation: (busId) => api.get(`/bus/location/${busId}`),
   
   // Update bus location (for drivers/simulator)
   updateLocation: (data) => api.post("/driver/update-location", data),
   
   // Get ETA to stop
   getETA: (busId, stopLat, stopLon) => 
-    api.get(`/bus/${busId}/eta`, { 
+    api.get(`/bus/eta/${busId}`, { 
       params: { stopLat, stopLon } 
     }),
     
@@ -100,49 +100,55 @@ export const RouteAPI = {
 export const EmergencyAPI = {
   createSOS: (data) => api.post("/sos/alert", data),
   getSOSHistory: () => api.get("/sos/history"),
-  reportIncident: (data) => api.post("/reports", data),
-  getIncident: (id) => api.get(`/reports/${id}`),
+  reportIncident: (data) => api.post("/report", data),
+  // Note: backend GET /report/:routeId returns reports for a route
+  getIncident: (routeId) => api.get(`/report/${routeId}`),
+  getReportsByRoute: (routeId) => api.get(`/report/${routeId}`),
   getEmergencyContacts: () => api.get("/sos/contacts"),
   // New emergency endpoints
   getEmergencyList: () => api.get("/emergency/list"),
   updateEmergencyStatus: (id, data) => api.put(`/emergency/${id}/status`, data),
+  // Audio emergency endpoints
+  createSOSWithAudio: async (formData) => {
+    const baseURL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api";
+    const response = await fetch(`${baseURL}/emergency/create-with-audio`, {
+      method: 'POST',
+      body: formData,
+      // Don't set Content-Type header - let the browser set it for FormData
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    return await response.json();
+  },
 };
 
 // AI Service Integration
+// Prefer going via backend proxy to AI microservice for consistent CORS/auth
 export const AIAPI = {
-  predictETA: (data) => axios.post(
-    `${process.env.NEXT_PUBLIC_AI_URL || "http://localhost:5002"}/predict_eta`,
-    data
-  ),
-  predictSafety: (data) => axios.post(
-    `${process.env.NEXT_PUBLIC_AI_URL || "http://localhost:5002"}/predict_safety`,
-    data
-  ),
-  detectAnomaly: (data) => axios.post(
-    `${process.env.NEXT_PUBLIC_AI_URL || "http://localhost:5002"}/predict_anomaly`,
-    data
-  ),
-  checkPeakHour: (data) => axios.post(
-    `${process.env.NEXT_PUBLIC_AI_URL || "http://localhost:5002"}/predict_peak`,
-    data
-  ),
-  recommend: (data) => axios.post(
-    `${process.env.NEXT_PUBLIC_AI_URL || "http://localhost:5002"}/recommend`,
-    data
-  ),
-  infer: (data) => axios.post(
-    `${process.env.NEXT_PUBLIC_AI_URL || "http://localhost:5002"}/infer`,
-    data
-  ),
+  predictETA: (data) => api.post('/ai/predict-eta', data),
+  predictSafety: (data) => api.post('/ai/predict-safety', data),
+  detectAnomaly: (data) => api.post('/ai/predict-anomaly', data),
+  checkPeakHour: (data) => api.post('/ai/predict-peak', data),
+  recommend: (data) => api.post('/ai/recommend', data),
+  infer: (data) => api.post('/ai/infer', data),
 };
 
 // WebSocket Setup with enhanced event handling
 export const setupWebSocket = (callbacks = {}) => {
-  const socket = io(process.env.NEXT_PUBLIC_WS_URL || "http://localhost:5001", {
+  const WS_URL = process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3001";
+  const socket = io(WS_URL, {
     auth: {
       token: localStorage.getItem("token"),
     },
     transports: ['websocket', 'polling'], // Allow fallback to polling
+  });
+
+  // Public namespace for compact bus updates
+  const pub = io(`${WS_URL}/public`, {
+    transports: ['websocket', 'polling'],
   });
 
   socket.on("connect", () => {
@@ -165,6 +171,14 @@ export const setupWebSocket = (callbacks = {}) => {
     callbacks.onBusUpdates?.(data);
   });
 
+  // Public namespace: compact bus updates
+  pub.on('connect', () => {
+    // No-op; could join rooms based on city/route/stop in future
+  });
+  pub.on('bus:update', (data) => {
+    callbacks.onBusUpdates?.(data);
+  });
+
   // Route deviation alerts
   socket.on("route-deviation-alert", (data) => {
     callbacks.onRouteDeviation?.(data);
@@ -175,8 +189,8 @@ export const setupWebSocket = (callbacks = {}) => {
     callbacks.onEmergency?.(data);
   });
 
-  // ETA updates
-  socket.on("eta-update", (data) => {
+  // ETA updates (note: backend emits 'eta:update')
+  socket.on("eta:update", (data) => {
     callbacks.onETAUpdate?.(data);
   });
 
@@ -185,6 +199,13 @@ export const setupWebSocket = (callbacks = {}) => {
     console.error("WebSocket Error:", error);
     callbacks.onError?.(error);
   });
+
+  // Ensure both namespaces disconnect together
+  const originalDisconnect = socket.disconnect.bind(socket);
+  socket.disconnect = (...args) => {
+    try { pub.disconnect(); } catch {}
+    return originalDisconnect(...args);
+  };
 
   return socket;
 };

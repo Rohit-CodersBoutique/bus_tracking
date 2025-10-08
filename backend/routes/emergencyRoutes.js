@@ -139,9 +139,13 @@ router.get('/audio/:filename', (req, res) => {
       return res.status(404).json({ error: 'Audio file not found' });
     }
     
-    // Set appropriate headers
+    // Set appropriate headers including CORS
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     res.setHeader('Content-Type', 'audio/webm');
     res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+    res.setHeader('Cache-Control', 'public, max-age=3600');
     
     // Stream the file
     const fileStream = fs.createReadStream(filePath);

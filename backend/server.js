@@ -23,6 +23,8 @@ const sosRoutes = require('./routes/sosRoutes');
 const emergencyRoutes = require('./routes/emergencyRoutes');
 const routeRoutes = require('./routes/routeRoutes');
 const stopRoutes = require('./routes/stopRoutes');
+const telemetryRoutes = require('./routes/telemetryRoutes');
+const syncRoutes = require('./routes/syncRoutes');
 const { registerDriverNamespace } = require('./sockets/driverSocket');
 // WebSocket handler
 const wsHandler = require('./sockets/wsHandler');
@@ -42,6 +44,16 @@ app.use(cors({
   methods: ['GET', 'POST', 'OPTIONS']
 }));
 app.use(morgan('dev'));
+
+// Disable etag and add no-cache headers for dynamic JSON endpoints to avoid 304 and stale data issues
+app.set('etag', false);
+app.use('/api', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  res.setHeader('Surrogate-Control', 'no-store');
+  next();
+});
 
 // global rate limiter
 app.use(rateLimit({
@@ -69,6 +81,8 @@ app.use('/api/routes', routeRoutes);
 app.use('/api/stop', stopRoutes);
 app.use('/api/stops', stopRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api', telemetryRoutes); // Telemetry routes for simultr compatibility
+app.use('/api/sync', syncRoutes); // Data synchronization routes
 
 // API root endpoint
 app.get('/api', (req, res) => res.json({ message: 'Bus Tracking API is running 🚍', status: 'ok' }));
@@ -130,7 +144,7 @@ app.get('/', (req, res) => res.json({ message: 'Bus Tracking API is running 🚍
 
 
     // ---- Robust listen with retry on EADDRINUSE ----
-    const DEFAULT_PORT = parseInt(process.env.PORT || '5001', 10);
+    const DEFAULT_PORT = parseInt(process.env.PORT || '3001', 10);
     const MAX_TRIES = parseInt(process.env.PORT_TRIES || '5', 10); // try DEFAULT_PORT .. DEFAULT_PORT+MAX_TRIES-1
 
     let attempts = 0;
