@@ -1,0 +1,184 @@
+[
+  {
+    "route_id": "route_1",
+    "route_name": "Angul Bus Stand ↔ Railway Station",
+    "nominal_speed_kmh": 25,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"Mahatma Gandhi Marg","lat":20.8385,"lon":85.0985},
+      {"id":"stop_3","name":"District Collectorate","lat":20.8392,"lon":85.0995},
+      {"id":"stop_4","name":"Government Hospital","lat":20.8398,"lon":85.1005},
+      {"id":"stop_5","name":"Railway Station","lat":20.8405,"lon":85.1015}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8381, 85.0980],
+      [20.8384, 85.0983],
+      [20.8385, 85.0985],
+      [20.8388, 85.0989],
+      [20.8392, 85.0995],
+      [20.8395, 85.1000],
+      [20.8398, 85.1005],
+      [20.8401, 85.1010],
+      [20.8405, 85.1015]
+    ],
+    "alt_branches": {}
+  },
+  {
+    "route_id": "route_2", 
+    "route_name": "Angul Circular Route",
+    "nominal_speed_kmh": 22,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"Old Town","lat":20.8370,"lon":85.0970},
+      {"id":"stop_3","name":"Town Hall","lat":20.8360,"lon":85.0960},
+      {"id":"stop_4","name":"Market Area","lat":20.8355,"lon":85.0965},
+      {"id":"stop_5","name":"Police Station","lat":20.8365,"lon":85.0975}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8375, 85.0975],
+      [20.8370, 85.0970],
+      [20.8365, 85.0965],
+      [20.8360, 85.0960],
+      [20.8355, 85.0962],
+      [20.8355, 85.0965],
+      [20.8360, 85.0970],
+      [20.8365, 85.0975],
+      [20.8370, 85.0978],
+      [20.8379, 85.0978]
+    ],
+    "alt_branches": {}
+  },
+  {
+    "route_id": "route_3",
+    "route_name": "Angul ↔ Talcher Road",
+    "nominal_speed_kmh": 30,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"NH-55 Junction","lat":20.8390,"lon":85.1020},
+      {"id":"stop_3","name":"Industrial Area","lat":20.8400,"lon":85.1080},
+      {"id":"stop_4","name":"Talcher Road","lat":20.8420,"lon":85.1150}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8382, 85.0990],
+      [20.8386, 85.1005],
+      [20.8390, 85.1020],
+      [20.8395, 85.1040],
+      [20.8400, 85.1080],
+      [20.8410, 85.1115],
+      [20.8420, 85.1150]
+    ],
+    "alt_branches": {
+      "alt_103_1": {
+        "branch_id": "alt_103_1", 
+        "diverge_at_stop_id": "stop_2",
+        "rejoin_at_stop_id": "stop_4",
+        "waypoints": [
+          [20.8390, 85.1020],
+          [20.8385, 85.1030],
+          [20.8390, 85.1050],
+          [20.8405, 85.1100],
+          [20.8420, 85.1150]
+        ]
+      }
+    }
+  },
+  {
+    "route_id": "route_4",
+    "route_name": "Angul East Route",
+    "nominal_speed_kmh": 20,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"College Square","lat":20.8385,"lon":85.0990},
+      {"id":"stop_3","name":"Post Office","lat":20.8390,"lon":85.1000},
+      {"id":"stop_4","name":"Bank Area","lat":20.8395,"lon":85.1010}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8382, 85.0985],
+      [20.8385, 85.0990],
+      [20.8387, 85.0995],
+      [20.8390, 85.1000],
+      [20.8392, 85.1005],
+      [20.8395, 85.1010]
+    ],
+    "alt_branches": {}
+  },
+  {
+    "route_id": "route_5",
+    "route_name": "Angul South Route", 
+    "nominal_speed_kmh": 28,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"Gandhi Chowk","lat":20.8370,"lon":85.0985},
+      {"id":"stop_3","name":"Health Center","lat":20.8360,"lon":85.0990},
+      {"id":"stop_4","name":"School Area","lat":20.8350,"lon":85.0995}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8375, 85.0980],
+      [20.8370, 85.0985],
+      [20.8365, 85.0987],
+      [20.8360, 85.0990],
+      [20.8355, 85.0992],
+      [20.8350, 85.0995]
+    ],
+    "alt_branches": {}
+  },
+  {
+    "route_id": "route_6",
+    "route_name": "Angul West Route",
+    "nominal_speed_kmh": 18,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"Fire Station","lat":20.8380,"lon":85.0960},
+      {"id":"stop_3","name":"Old Market","lat":20.8382,"lon":85.0940},
+      {"id":"stop_4","name":"Village Road","lat":20.8385,"lon":85.0920}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8380, 85.0970],
+      [20.8380, 85.0960],
+      [20.8381, 85.0950],
+      [20.8382, 85.0940],
+      [20.8383, 85.0930],
+      [20.8385, 85.0920]
+    ],
+    "alt_branches": {
+      "alt_106_1": {
+        "branch_id": "alt_106_1",
+        "diverge_at_stop_id": "stop_2", 
+        "rejoin_at_stop_id": "stop_4",
+        "waypoints": [
+          [20.8380, 85.0960],
+          [20.8378, 85.0945],
+          [20.8382, 85.0930],
+          [20.8385, 85.0920]
+        ]
+      }
+    }
+  },
+  {
+    "route_id": "route_7",
+    "route_name": "Angul ↔ NH-55",
+    "nominal_speed_kmh": 35,
+    "stops": [
+      {"id":"stop_1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978},
+      {"id":"stop_2","name":"Highway Junction","lat":20.8390,"lon":85.1030},
+      {"id":"stop_3","name":"Bypass Road","lat":20.8400,"lon":85.1100},
+      {"id":"stop_4","name":"NH-55 Main","lat":20.8410,"lon":85.1200}
+    ],
+    "polyline": [
+      [20.8379, 85.0978],
+      [20.8385, 85.1005],
+      [20.8390, 85.1030],
+      [20.8395, 85.1065],
+      [20.8400, 85.1100],
+      [20.8405, 85.1150],
+      [20.8410, 85.1200]
+    ],
+    "alt_branches": {}
+  }
+]

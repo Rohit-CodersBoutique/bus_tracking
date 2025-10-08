@@ -13,8 +13,8 @@ function useBusTracking() {
   const fetchBuses = async () => {
     try {
       setLoading(true)
-      const response = await BusAPI.getLiveBuses()
-      const processedBuses = DataUtils.processBusData(response.data || [])
+  const response = await BusAPI.getLiveBuses()
+  const processedBuses = DataUtils.processBusData(response.data || [])
       setBuses(processedBuses)
       setError(null)
     } catch (err) {
@@ -35,10 +35,18 @@ function useBusTracking() {
     try {
       socketRef.current = setupWebSocket({
         onBusLocationUpdate: (data) => {
+          // backend payload: { busId, lat, lon, speed, heading, ts, eta? }
           setBuses((prevBuses) => 
             prevBuses.map((bus) =>
-              bus.id === data.busId 
-                ? { ...bus, ...data.location, lastUpdate: new Date().toISOString() }
+              (bus.id === data.busId || bus.vehicleNo === data.busId)
+                ? { 
+                    ...bus,
+                    position: [data.lat, data.lon],
+                    speed: data.speed ?? bus.speed,
+                    heading: data.heading ?? bus.heading,
+                    lastUpdate: new Date(data.ts || Date.now()).toISOString(),
+                    eta: data.eta?.minutes ? `${Math.round(data.eta.minutes)} min` : bus.eta
+                  }
                 : bus
             )
           )

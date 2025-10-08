@@ -1,0 +1,36 @@
+{
+  "number_of_buses": 7,
+  "bus_ids": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107
+  ],
+  "update_interval_seconds": 6,
+  "endpoint_url": "http://localhost:3001/api/telemetry",
+  "route_deviation_threshold_m": 50,
+  "dwell_times": {
+    "endpoint": 900,
+    "middle_range": [
+      60,
+      90
+    ]
+  },
+  "alternate_route_buses": {
+    "103": {
+      "diverge_at": "stop_2",
+      "rejoin_at": "stop_4",
+      "branch": "alt_103_1"
+    },
+    "106": {
+      "diverge_at": "stop_2",
+      "rejoin_at": "stop_5",
+      "branch": "alt_106_1"
+    }
+  },
+  "random_seed": 42,
+  "time_scale": 1
+}

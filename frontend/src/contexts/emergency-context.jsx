@@ -18,50 +18,93 @@ export function EmergencyContextProvider({ children }) {
   const [emergencyAlerts, setEmergencyAlerts] = useState([])
 
   const [newAlertSound] = useState(() => {
-    if (typeof Audio !== "undefined") {
-      const audio = new Audio('/emergency-sound.mp3')
-      audio.preload = 'auto'
-      return audio
+    if (typeof window !== "undefined") {
+      // Create a simple emergency alert sound using Web Audio API
+      const createEmergencySound = () => {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)()
+        const oscillator = audioContext.createOscillator()
+        const gainNode = audioContext.createGain()
+        
+        oscillator.connect(gainNode)
+        gainNode.connect(audioContext.destination)
+        
+        oscillator.frequency.setValueAtTime(800, audioContext.currentTime)
+        oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.1)
+        oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.2)
+        
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime)
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5)
+        
+        oscillator.start(audioContext.currentTime)
+        oscillator.stop(audioContext.currentTime + 0.5)
+      }
+      
+      return {
+        play: () => {
+          try {
+            createEmergencySound()
+          } catch (error) {
+            console.error('Failed to play emergency sound:', error)
+          }
+        }
+      }
     }
     return null
   })
 
-  // Load real emergency data from API
+  // Load real emergency data from API and setup Socket.IO
   useEffect(() => {
     const loadEmergencyData = async () => {
       try {
         const response = await EmergencyAPI.getEmergencyList()
         if (response.data && response.data.emergencies) {
           setEmergencyAlerts(response.data.emergencies)
+        } else {
+          // Start with empty array - only show real alerts
+          setEmergencyAlerts([])
         }
       } catch (error) {
         console.error('Failed to load emergency data:', error)
-        // Keep some mock data as fallback for demo
-        setEmergencyAlerts([
-          {
-            id: "EMG001",
-            type: "SOS Alert",
-            category: "incident",
-            priority: "critical",
-            status: "active",
-            timestamp: new Date(Date.now() - 120000).toISOString(),
-            busId: "OD-05-AB-1234",
-            route: "Angul - Bhubaneswar",
-            location: "Near City Mall, Angul",
-            coordinates: { lat: 20.8397, lng: 85.0916 },
-            passengerPhone: "+91-98765-43210",
-            passengerName: "Rajesh Kumar",
-            message: "Emergency SOS activated - Passenger in distress",
-            responseTime: null,
-            assignedOfficer: null,
-            hasAudio: false,
-            isNew: false
-          }
-        ])
+        // Start with empty array instead of dummy data
+        setEmergencyAlerts([])
       }
     }
 
     loadEmergencyData()
+
+    // Set up Socket.IO for real-time emergency alerts
+    const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3001")
+    
+    socket.on("connect", () => {
+      console.log("Emergency context connected to Socket.IO")
+    })
+
+    socket.on("emergency-alert", (alertData) => {
+      console.log("Received real emergency alert:", alertData)
+      addEmergencyAlert(alertData)
+    })
+
+    socket.on("sos-alert", (alertData) => {
+      console.log("Received SOS alert:", alertData)
+      // Convert SOS alert to standard format
+      const standardAlert = {
+        type: "SOS Alert",
+        priority: "critical",
+        category: "incident",
+        hasAudio: alertData.audioFileName ? true : false,
+        audioFileName: alertData.audioFileName,
+        ...alertData
+      }
+      addEmergencyAlert(standardAlert)
+    })
+
+    socket.on("disconnect", () => {
+      console.log("Emergency context disconnected from Socket.IO")
+    })
+
+    return () => {
+      socket.disconnect()
+    }
   }, [])
 
   // Add new emergency alert
@@ -81,7 +124,7 @@ export function EmergencyContextProvider({ children }) {
     
     // Play notification sound
     if (newAlertSound) {
-      newAlertSound.play().catch(console.error)
+      newAlertSound.play()
     }
 
     // Show browser notification if permitted
@@ -139,58 +182,6 @@ export function EmergencyContextProvider({ children }) {
     }
   }, [])
 
-  // Simulate receiving SOS alerts (for demo purposes)
-  useEffect(() => {
-    const interval = setInterval(() => {
-      // Randomly add a new alert every 30-60 seconds for demo
-      if (Math.random() < 0.05) { // 5% chance every second = ~1 alert per 20 seconds
-        const alertTypes = [
-          {
-            type: "SOS Alert",
-            priority: "critical",
-            description: "Emergency SOS activated by passenger",
-            busId: `OD-05-${Math.random().toString(36).substr(2, 2).toUpperCase()}-${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`
-          },
-          {
-            type: "Medical Emergency", 
-            priority: "high",
-            description: "Passenger requires medical assistance",
-            busId: `OD-05-${Math.random().toString(36).substr(2, 2).toUpperCase()}-${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`
-          },
-          {
-            type: "Security Alert",
-            priority: "high", 
-            description: "Suspicious activity reported on bus",
-            busId: `OD-05-${Math.random().toString(36).substr(2, 2).toUpperCase()}-${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`
-          }
-        ]
-        
-        const randomAlert = alertTypes[Math.floor(Math.random() * alertTypes.length)]
-        const locations = [
-          "Near City Mall, Angul",
-          "Government College, Angul", 
-          "Main Bus Stand, Angul",
-          "Station Road, Angul",
-          "District Hospital, Angul"
-        ]
-        
-        addEmergencyAlert({
-          ...randomAlert,
-          route: "Route " + Math.floor(Math.random() * 50 + 1) + String.fromCharCode(65 + Math.floor(Math.random() * 3)),
-          location: locations[Math.floor(Math.random() * locations.length)],
-          coordinates: { 
-            lat: 20.8400 + (Math.random() - 0.5) * 0.01, 
-            lng: 85.0900 + (Math.random() - 0.5) * 0.01 
-          },
-          passengerPhone: `+91-${Math.floor(Math.random() * 90000 + 10000)}-${Math.floor(Math.random() * 90000 + 10000)}`,
-          passengerName: ["Rajesh Kumar", "Priya Singh", "Amit Patel", "Sunita Devi", "Ravi Sharma"][Math.floor(Math.random() * 5)]
-        })
-      }
-    }, 1000)
-
-    return () => clearInterval(interval)
-  }, [])
-
   const value = {
     emergencyAlerts,
     addEmergencyAlert,
@@ -207,3 +198,6 @@ export function EmergencyContextProvider({ children }) {
     </EmergencyContext.Provider>
   )
 }
+
+// Export alias for convenience
+export const EmergencyProvider = EmergencyContextProvider

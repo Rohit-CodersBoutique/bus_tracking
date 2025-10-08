@@ -1,0 +1,150 @@
+{
+  "buses": [
+    {
+      "bus_id": 101,
+      "bus_number": "ANGUL101",
+      "route_name": "Angul Town ↔ Kinjiriajhar (Route 101)",
+      "origin": {"stop_id":"B101_S1","name":"Angul Bus Stand","lat":21.8522,"lon":85.0978,"departure_time":"06:30"},
+      "destination": {"stop_id":"B101_S8","name":"Kinjiriajhar","lat":21.8800,"lon":85.1100,"arrival_time":"07:50"},
+      "days_of_operation": ["Mon","Tue","Wed","Thu","Fri","Sat"],
+      "stops": [
+        {"stop_id":"B101_S1","name":"Angul Bus Stand","lat":20.8379,"lon":85.0978,"arrival_time":null,"departure_time":"06:30","halt":true},
+        {"stop_id":"B101_S2","name":"College Chowk","lat":20.8405,"lon":85.1030,"arrival_time":"06:40","departure_time":"06:42","halt":true},
+        {"stop_id":"B101_S3","name":"Station Road","lat":20.8480,"lon":85.1060,"arrival_time":"06:48","departure_time":"06:49","halt":true},
+        {"stop_id":"B101_S4","name":"Talcher Road Crossing","lat":20.8420,"lon":85.1150,"arrival_time":"06:55","departure_time":"06:55","halt":false},
+        {"stop_id":"B101_S5","name":"Industrial Estate","lat":20.8350,"lon":85.1300,"arrival_time":"07:05","departure_time":"07:07","halt":true},
+        {"stop_id":"B101_S6","name":"Power House","lat":20.8200,"lon":85.1038,"arrival_time":"07:12","departure_time":"07:13","halt":true},
+        {"stop_id":"B101_S7","name":"Near Village Market","lat":20.8250,"lon":85.1050,"arrival_time":"07:30","departure_time":"07:31","halt":true},
+        {"stop_id":"B101_S8","name":"Kinjiriajhar","lat":20.8300,"lon":85.1100,"arrival_time":"07:50","departure_time":null,"halt":true}
+      ],
+      "schedule_notes":"Weekdays + Saturday. No service on Sunday.",
+      "live_status":{"last_update":"2025-09-17T06:45:00Z","current_lat":21.8420,"current_lon":85.1150,"delay_minutes":0,"next_stop_id":"B101_S4","next_stop_eta":"06:55"}
+    },
+
+    {
+      "bus_id": 102,
+      "bus_number": "ANGUL102",
+      "route_name": "Angul North Loop (Route 102)",
+      "origin": {"stop_id":"B102_S1","name":"Angul Bus Stand","lat":21.8522,"lon":85.0978,"departure_time":"07:00"},
+      "destination": {"stop_id":"B102_S6","name":"North Colony","lat":21.8620,"lon":85.0950,"arrival_time":"07:35"},
+      "days_of_operation":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+      "stops":[
+        {"stop_id":"B102_S1","name":"Angul Bus Stand","lat":21.8522,"lon":85.0978,"arrival_time":null,"departure_time":"07:00","halt":true},
+        {"stop_id":"B102_S2","name":"Market Road","lat":21.8535,"lon":85.0995,"arrival_time":"07:05","departure_time":"07:06","halt":true},
+        {"stop_id":"B102_S3","name":"Civic Centre","lat":21.8560,"lon":85.1005,"arrival_time":"07:10","departure_time":"07:10","halt":false},
+        {"stop_id":"B102_S4","name":"Railway Colony","lat":21.8590,"lon":85.0980,"arrival_time":"07:18","departure_time":"07:19","halt":true},
+        {"stop_id":"B102_S5","name":"New Bus Stop","lat":21.8605,"lon":85.0960,"arrival_time":"07:25","departure_time":"07:26","halt":true},
+        {"stop_id":"B102_S6","name":"North Colony","lat":21.8620,"lon":85.0950,"arrival_time":"07:35","departure_time":null,"halt":true}
+      ],
+      "schedule_notes":"Daily service.",
+      "live_status":{"last_update":"2025-09-17T07:08:00Z","current_lat":21.8562,"current_lon":85.1000,"delay_minutes":2,"next_stop_id":"B102_S4","next_stop_eta":"07:17"}
+    },
+
+    {
+      "bus_id": 103,
+      "bus_number": "ANGUL103",
+      "route_name": "Angul → Nalco (Route 103) [branch-capable]",
+      "origin":{"stop_id":"B103_S1","name":"Angul Bus Stand","lat":21.8522,"lon":85.0978,"departure_time":"07:30"},
+      "destination":{"stop_id":"B103_S6","name":"Nalco Township","lat":21.8201,"lon":85.1470,"arrival_time":"08:55"},
+      "days_of_operation":["Mon","Tue","Wed","Thu","Fri"],
+      "stops":[
+        {"stop_id":"B103_S1","name":"Angul Bus Stand","lat":21.8522,"lon":85.0978,"arrival_time":null,"departure_time":"07:30","halt":true},
+        {"stop_id":"B103_S2","name":"College Chowk","lat":21.8505,"lon":85.1030,"arrival_time":"07:40","departure_time":"07:42","halt":true},
+        {"stop_id":"B103_S3","name":"Nalco Gate","lat":21.8469,"lon":85.1105,"arrival_time":"07:55","departure_time":"07:56","halt":true},
+        {"stop_id":"B103_S4","name":"Industrial Estate","lat":21.8350,"lon":85.1300,"arrival_time":"08:20","departure_time":"08:22","halt":true},
+        {"stop_id":"B103_S5","name":"Bridge Point","lat":21.8270,"lon":85.1380,"arrival_time":"08:35","departure_time":"08:36","halt":false},
+        {"stop_id":"B103_S6","name":"Nalco Township","lat":21.8201,"lon":85.1470,"arrival_time":"08:55","departure_time":null,"halt":true}
+      ],
+      "alt_branch": {
+        "branch_id":"alt_103_1",
+        "diverge_at":"B103_S2",
+        "rejoin_at":"B103_S4",
+        "note":"Alternate branch via Industrial Service Road (used during diversion)"
+      },
+      "schedule_notes":"Runs weekdays only. May take alternate branch if diverted.",
+      "live_status":{"last_update":"2025-09-17T07:50:00Z","current_lat":21.8475,"current_lon":85.0990,"delay_minutes":5,"next_stop_id":"B103_S3","next_stop_eta":"07:55"}
+    },
+
+    {
+      "bus_id": 104,
+      "bus_number": "ANGUL104",
+      "route_name":"Circular East Loop (Route 104)",
+      "origin":{"stop_id":"B104_S1","name":"Angul Bus Stand","lat":21.8522,"lon":85.0978,"departure_time":"08:00"},
+      "destination":{"stop_id":"B104_S7","name":"Sludge Park","lat":21.8650,"lon":85.1100,"arrival_time":"09:10"},
+      "days_of_operation":["Mon","Tue","Wed","Thu","Fri","Sat"],
+      "stops":[
+        {"stop_id":"B104_S1","name":"Angul Bus Stand","lat":21.8522,"lon":85.0978,"arrival_time":null,"departure_time":"08:00","halt":true},
+        {"stop_id":"B104_S2","name":"Market Road","lat":21.8536,"lon":85.1000,"arrival_time":"08:05","departure_time":"08:05","halt":false},
+        {"stop_id":"B104_S3","name":"East Colony","lat":21.8570,"lon":85.1030,"arrival_time":"08:15","departure_time":"08:17","halt":true},
+        {"stop_id":"B104_S4","name":"Factory Gate","lat":21.8600,"lon":85.1050,"arrival_time":"08:30","departure_time":"08:31","halt":true},
+        {"stop_id":"B104_S5","name":"River Bend","lat":21.8625,"lon":85.1080,"arrival_time":"08:45","departure_time":"08:46","halt":true},
+        {"stop_id":"B104_S6","name":"Green Park","lat":21.8640,"lon":85.1090,"arrival_time":"09:00","departure_time":"09:02","halt":true},
+        {"stop_id":"B104_S7","name":"Sludge Park","lat":21.8650,"lon":85.1100,"arrival_time":"09:10","departure_time":null,"halt":true}
+      ],
+      "schedule_notes":"Service until Saturday.",
+      "live_status":{"last_update":"2025-09-17T08:20:00Z","current_lat":21.8575,"current_lon":85.1035,"delay_minutes":0,"next_stop_id":"B104_S3","next_stop_eta":"08:15"}
+    },
+
+    {
+      "bus_id": 105,
+      "bus_number": "ANGUL105",
+      "route_name":"Express Link (Route 105)",
+      "origin":{"stop_id":"B105_S1","name":"Angul Bus Stand","lat":21.8522,"lon":85.0978,"departure_time":"09:00"},
+      "destination":{"stop_id":"B105_S5","name":"Ring Road Junction","lat":21.8700,"lon":85.1200,"arrival_time":"09:30"},
+      "days_of_operation":["Mon","Tue","Wed","Thu","Fri","Sat"],
+      "stops":[
+        {"stop_id":"B105_S1","name":"Angul Bus Stand","lat":21.8522,"lon":85.0978,"arrival_time":null,"departure_time":"09:00","halt":true},
+        {"stop_id":"B105_S2","name":"Fastway Point","lat":21.8560,"lon":85.1000,"arrival_time":"09:10","departure_time":"09:10","halt":false},
+        {"stop_id":"B105_S3","name":"Service Junction","lat":21.8610,"lon":85.1060,"arrival_time":"09:18","departure_time":"09:19","halt":true},
+        {"stop_id":"B105_S4","name":"Ring Approach","lat":21.8660,"lon":85.1150,"arrival_time":"09:25","departure_time":"09:25","halt":false},
+        {"stop_id":"B105_S5","name":"Ring Road Junction","lat":21.8700,"lon":85.1200,"arrival_time":"09:30","departure_time":null,"halt":true}
+      ],
+      "schedule_notes":"Limited stop express.",
+      "live_status":{"last_update":"2025-09-17T09:12:00Z","current_lat":21.8590,"current_lon":85.1038,"delay_minutes":1,"next_stop_id":"B105_S3","next_stop_eta":"09:18"}
+    },
+
+    {
+      "bus_id": 106,
+      "bus_number":"ANGUL106",
+      "route_name":"South Connector (Route 106) [branch-capable]",
+      "origin":{"stop_id":"B106_S1","name":"Angul Bus Stand","lat":21.8522,"lon":85.0978,"departure_time":"06:15"},
+      "destination":{"stop_id":"B106_S7","name":"South End","lat":21.8100,"lon":85.1500,"arrival_time":"07:35"},
+      "days_of_operation":["Mon","Tue","Wed","Thu","Fri","Sat"],
+      "stops":[
+        {"stop_id":"B106_S1","name":"Angul Bus Stand","lat":21.8522,"lon":85.0978,"arrival_time":null,"departure_time":"06:15","halt":true},
+        {"stop_id":"B106_S2","name":"Market Lane","lat":21.8490,"lon":85.0940,"arrival_time":"06:24","departure_time":"06:25","halt":true},
+        {"stop_id":"B106_S3","name":"Old Bridge","lat":21.8512,"lon":85.0940,"arrival_time":"06:32","departure_time":"06:33","halt":true},
+        {"stop_id":"B106_S4","name":"Southern Avenue","lat":21.8550,"lon":85.0980,"arrival_time":"06:45","departure_time":"06:46","halt":false},
+        {"stop_id":"B106_S5","name":"Lakeside","lat":21.8430,"lon":85.1200,"arrival_time":"07:05","departure_time":"07:06","halt":true},
+        {"stop_id":"B106_S6","name":"Industrial Park","lat":21.8280,"lon":85.1360,"arrival_time":"07:20","departure_time":"07:21","halt":true},
+        {"stop_id":"B106_S7","name":"South End","lat":21.8100,"lon":85.1500,"arrival_time":"07:35","departure_time":null,"halt":true}
+      ],
+      "alt_branch": {
+        "branch_id":"alt_106_1",
+        "diverge_at":"B106_S2",
+        "rejoin_at":"B106_S6",
+        "note":"Alternate bypass for maintenance / detour"
+      },
+      "schedule_notes":"May divert via alternate branch when required.",
+      "live_status":{"last_update":"2025-09-17T06:40:00Z","current_lat":21.8505,"current_lon":85.0955,"delay_minutes":0,"next_stop_id":"B106_S3","next_stop_eta":"06:32"}
+    },
+
+    {
+      "bus_id": 107,
+      "bus_number":"ANGUL107",
+      "route_name":"West Link (Route 107)",
+      "origin":{"stop_id":"B107_S1","name":"Angul Bus Stand","lat":21.8522,"lon":85.0978,"departure_time":"10:00"},
+      "destination":{"stop_id":"B107_S5","name":"West Gate","lat":21.8400,"lon":85.0800,"arrival_time":"10:40"},
+      "days_of_operation":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+      "stops":[
+        {"stop_id":"B107_S1","name":"Angul Bus Stand","lat":21.8522,"lon":85.0978,"arrival_time":null,"departure_time":"10:00","halt":true},
+        {"stop_id":"B107_S2","name":"Park Road","lat":21.8490,"lon":85.0920,"arrival_time":"10:08","departure_time":"10:09","halt":true},
+        {"stop_id":"B107_S3","name":"Old Market","lat":21.8465,"lon":85.0880,"arrival_time":"10:15","departure_time":"10:15","halt":false},
+        {"stop_id":"B107_S4","name":"River Side","lat":21.8420,"lon":85.0830,"arrival_time":"10:28","departure_time":"10:29","halt":true},
+        {"stop_id":"B107_S5","name":"West Gate","lat":21.8400,"lon":85.0800,"arrival_time":"10:40","departure_time":null,"halt":true}
+      ],
+      "schedule_notes":"Daily short run.",
+      "live_status":{"last_update":"2025-09-17T10:05:00Z","current_lat":21.8488,"current_lon":85.0910,"delay_minutes":0,"next_stop_id":"B107_S2","next_stop_eta":"10:08"}
+    }
+  ]
+}

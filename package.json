@@ -1,0 +1,36 @@
+{
+  "name": "bus-tracking-system",
+  "version": "1.0.0",
+  "description": "Complete bus tracking system with admin panel, real-time tracking, and AI monitoring",
+  "scripts": {
+    "dev:backend": "cd backend; pnpm run dev",
+    "dev:frontend": "cd frontend; pnpm dev",
+    "dev:ai": "cd ai-microservice; python app.py",
+    "dev:camera": "cd Camera-backend; python main.py",
+    "dev:seed": "cd backend; node scripts/seedSimulatorData.js",
+    "dev:simulator": "cd dev-scripts; node simulate_gps_to_node.js",
+    "dev:all": "powershell.exe -NoProfile -Command \"Start-Process cmd -ArgumentList '/c pnpm run dev:backend' ; Start-Process cmd -ArgumentList '/c pnpm run dev:frontend' ; Start-Process cmd -ArgumentList '/c pnpm run dev:ai' ; Start-Process cmd -ArgumentList '/c pnpm run dev:camera'\"",
+    "build:frontend": "cd frontend ; pnpm build",
+    "build:backend": "cd backend ; pnpm run build",
+    "install:all": "cd backend ; pnpm install ; cd ../frontend ; pnpm install",
+    "start:backend": "cd backend ; pnpm start",
+    "start:frontend": "cd frontend ; pnpm start",
+    "setup": "pnpm run install:all ; pnpm run dev:seed",
+    "clean": "powershell.exe -Command \"Remove-Item -Recurse -Force backend/node_modules, frontend/node_modules, backend/backend_logs -ErrorAction SilentlyContinue\"",
+    "test:backend": "cd backend ; pnpm test",
+    "test:all": "pnpm run test:backend"
+  },
+  "keywords": [
+    "bus-tracking",
+    "real-time",
+    "admin-panel",
+    "socket.io",
+    "ai-monitoring",
+    "gps"
+  ],
+  "author": "Team Phoenicia",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

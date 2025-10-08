@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Audio Test</title>
+</head>
+<body>
+    <h1>Audio Playback Test</h1>
+    <button id="testBtn">Test Audio</button>
+    <p id="status">Click test button to try playing audio</p>
+    
+    <script>
+        document.getElementById('testBtn').addEventListener('click', async () => {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = 'Testing audio...';
+            
+            try {
+                const audioUrl = 'http://localhost:3001/api/emergency/audio/emergency-1758304638729-emergency-1758304638670.webm';
+                console.log('Testing audio URL:', audioUrl);
+                
+                // Test if file exists
+                const response = await fetch(audioUrl);
+                if (!response.ok) {
+                    statusEl.textContent = `HTTP Error: ${response.status} - ${response.statusText}`;
+                    return;
+                }
+                
+                statusEl.textContent = 'File exists, trying to play...';
+                
+                const audio = new Audio(audioUrl);
+                
+                audio.onloadstart = () => {
+                    statusEl.textContent = 'Audio loading...';
+                };
+                
+                audio.oncanplay = () => {
+                    statusEl.textContent = 'Audio ready to play';
+                };
+                
+                audio.onplay = () => {
+                    statusEl.textContent = 'Audio playing!';
+                };
+                
+                audio.onended = () => {
+                    statusEl.textContent = 'Audio finished playing';
+                };
+                
+                audio.onerror = (e) => {
+                    console.error('Audio error:', e);
+                    statusEl.textContent = 'Audio playback error: ' + (e.message || 'Unknown error');
+                };
+                
+                await audio.play();
+                
+            } catch (error) {
+                console.error('Error:', error);
+                statusEl.textContent = 'Error: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

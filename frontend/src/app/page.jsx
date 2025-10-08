@@ -48,10 +48,16 @@ export default function HomePage() {
           </div>
           <nav className="hidden md:flex items-center space-x-6">
             <Link
-              href="/track"
+              href="/tracker"
               className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
             >
               Live Tracking
+            </Link>
+            <Link
+              href="/admin"
+              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+            >
+              Admin Dashboard
             </Link>
             <Link
               href="/book"

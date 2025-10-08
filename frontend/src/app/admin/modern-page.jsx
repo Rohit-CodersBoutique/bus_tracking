@@ -25,7 +25,6 @@ import {
 
 export default function AdminPage() {
   const [activeView, setActiveView] = useState("overview")
-  const [emergencyCount, setEmergencyCount] = useState(3)
 
   return (
     <EmergencyContextProvider>
